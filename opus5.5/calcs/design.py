@@ -305,6 +305,8 @@ def _(cte_len, mo, slot):
     switches = {
         "SKY13418-485LF (SP8T, as briefed)": (1.5, 2.2, "datasheet 201712F Table 3: tON 50% ctl -> 90% RF"),
         "SKY13351-378LF (SPDT, 3-level tree)": (0.100, None, "datasheet: on/off 50% VCTL -> 90/10% RF, typ only"),
+        "SKY13575-639LF (SP4T, 2-level tree root/leaf)": (0.400, 0.500, "datasheet: 50% CTL -> 90% RF"),
+        "HMC241AQS16 (SP4T, 5 V GaAs)": (0.150, None, "datasheet: tON 50% CTL -> 10/90% RF, typ only"),
     }
     _rows = "| switch | tON typ | tON max | time from switch-slot start to sample-window start | margin (typ) | margin (max) |\n|---|---|---|---|---|---|\n"
     _t_avail = _s + _win[0]
@@ -445,7 +447,7 @@ def _(mo):
 @app.cell
 def _(mo):
     variant = mo.ui.dropdown(["single board", "two boards"], value="single board", label="build")
-    chip = mo.ui.dropdown(["EFR32BG22", "nRF52833"], value="EFR32BG22", label="AoA radio")
+    chip = mo.ui.dropdown(["EFR32BG22", "nRF52833"], value="nRF52833", label="AoA radio (chosen: nRF52833)")
     ship = mo.ui.slider(10, 60, 1, value=30, label="shipping DHL (USD, EST)", show_value=True)
     vat = mo.ui.slider(0, 25, 1, value=20, label="UK import VAT %", show_value=True)
     mo.hstack([variant, chip, ship, vat])

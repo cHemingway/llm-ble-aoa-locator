@@ -51,6 +51,44 @@ My recommendation stays with the tree: it is the only option that settles well i
 2 us slots with datasheet margin. The SKY13418 is a reasonable cost-down if you accept 2 us slots and
 treat switch settling as a bring-up risk.
 
+### 1c. Two-level trees (your question, 2026-12-19)
+
+Searched JLC for every SP4T with >= 20 in stock and read each datasheet:
+
+| SP4T | LCSC, stock, price (10+) | tON (datasheet) | notes | usable? |
+|---|---|---|---|---|
+| SKY13575-639LF (Skyworks, QFN-14 1.6x1.6) | C2654730, 25 772, $1.34 | 400 ns typ / **500 ns max** (50 % CTL -> 90 % RF) | 0.6 / 0.9 dB IL, 40 dB iso at 2.4-2.5 GHz; **absorptive** (off ports terminated in 50 ohm); VDD 2.5-3.5 V; control high 2.5-3.3 V with 3.3 V abs max (so drive it through a 1k/10k divider, ~3.0 V); needs DC blocks | **yes** |
+| HMC241AQS16 (ADI, QSOP-16) | C661255, 466, $4.36 | 150 ns typ | 5 V supply, GaAs, absorptive, ~0.7 dB IL at 2 GHz | yes, but +$7/unit |
+| HMC7992 (ADI) | C514406, 213, $9.45 | 150 ns, 320 ns to 0.1 dB | absorptive, 3.3 V | too expensive |
+| PE42442 (pSemi) | C470913, 348, $4.38 | 255 ns | **25 kHz max switching rate** without an external -3 V supply | no |
+| BGS14PN10 (Infineon) | C22438870, 290, $0.75 | 1-5 us | | no |
+| ADRF5040 (ADI) | C481900, 615, $13.02 | 3.5 us, needs -3.3 V | | no |
+
+Options (per-unit cost relative to the 3-level tree, nRF52833 single board = $39.68 with the tree;
+parts, +$3.07 per extra unique Extended part, 20 % VAT included):
+
+| option | chips | GPIOs | switch IL typ / max | worst tON | per unit | layout impact |
+|---|---|---|---|---|---|---|
+| 3-level: 7x SKY13351 (current) | 7 | 6 | 1.05 / 1.5 dB | 0.1 us | $39.68 | as simulated |
+| **2-level B: SKY13575 root -> 4x SKY13351 leaves** | 5 | 4 | 0.95 / 1.4 dB | 0.5 us | $40.69 | none: leaves stay where they are, so the simulated feeds and stubs are unchanged |
+| 2-level A: SKY13351 root -> 2x SKY13575 leaves | 3 | 4 | 0.95 / 1.4 dB | 0.5 us | $40.04 | each SP4T feeds 4 patches directly: new feed routing with meanders (~105 mm feeds), array re-simulation (~2 h) |
+| 2-level C: SKY13351 root -> 2x HMC241 | 3 | 4 (+5 V rail) | ~1.1 dB | 0.15 us | ~$47.3 | as A, bigger packages |
+| 1-level: SKY13418 | 1 | 3 | 0.7-1.15 dB | 2.2 us | ~$36.5 | as A; 2 us slots only |
+
+Timing check, worst case 500 ns: 1 us slots give 1.125 us from the start of the switch slot to the start of
+the sample window, so 0.6 us margin (to 90 % RF power; phase settling is not specified by any of these
+datasheets). 2 us slots give 2.6 us margin.
+
+Absorptive vs reflective: the openEMS array results assume the inactive patches are terminated in 50 ohm.
+SKY13351 and SKY13418 off-ports are reflective, so with them the inactive patches see a reactive load and
+re-radiate a little (neighbour coupling is -21 dB, so this perturbs the embedded patterns by roughly
++-0.8 dB / +-5 deg; calibration absorbs the static part). Option A puts absorptive SP4Ts next to the patches,
+which matches the simulation exactly; option B keeps reflective SPDTs at the patches.
+
+Recommendation: **option B**. Same cost as the current tree within $1/unit, two fewer chips and two
+fewer GPIOs, still fits 1 us slots, and it reuses the verified feed geometry. Option A has the fewest
+chips and absorptive termination, but needs a re-route and re-simulation.
+
 ### 2. Patch bandwidth: shorted-stub double-tuned feed on 1.6 mm FR4
 
 A single-tuned FR4 patch has a -10 dB bandwidth of roughly 55-65 MHz on 1.6-2.0 mm. BLE needs 78 MHz,
@@ -102,7 +140,13 @@ in the notebook uses it.
 | two boards, 1.6 mm | $42.53 | $44.36 |
 | single board, 2.0 mm (Standard PCBA) | $49.23 | - |
 
-## Questions for you
+## Decisions (2026-12-19)
+
+- AoA radio: **nRF52833-QDAA** (user).
+- Build: **single board, 1.6 mm** (user).
+- Switch: open, see 1b/1c.
+
+## Questions for you (original list)
 
 1. **AoA radio:** EFR32BG22C224F512IM32 or nRF52833-QDAA? I recommend the **EFR32BG22**. It matches your
    server-side Silabs RTL library, is $1.6 cheaper, and the LCSC part C3606807 has 2 503 in stock.
