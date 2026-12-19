@@ -1,0 +1,3 @@
+=== 13:23:03 run_patch.py nominal_lid --lid --feed-len 41.66 --stub-dist 30.87 --stub-legs L:28.3,R:4
+{"name": "nominal_lid", "ncells": 329616, "runtime_s": 213.89534401893616, "f_min_s11": 2474000000.0, "s11_min_db": -14.044378899682616, "s11_band_worst_db": -13.033095974715344, "bw10_mhz": 151.0}
+=== 13:26:39 run_array.py NW

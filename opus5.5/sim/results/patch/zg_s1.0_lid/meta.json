@@ -1,0 +1,58 @@
+{
+ "name": "zg_s1.0_lid",
+ "params": {
+  "h": 1.6,
+  "er": 4.4,
+  "tand": 0.018,
+  "L": 28.4,
+  "W": 37.4,
+  "y0": 11.2,
+  "g": 1.0,
+  "w": 1.48,
+  "s": 0.3,
+  "gw": 1.5,
+  "c": 3.0,
+  "stub_dist": 30.37,
+  "stub_a": 4.0,
+  "stub_b": 28.55,
+  "lid": true,
+  "lid_gap": 5.0,
+  "lid_t": 2.0,
+  "lid_er": 2.8,
+  "lid_tand": 0.015,
+  "pitch": 61.4,
+  "margin": 14.0
+ },
+ "mesh": {
+  "scale": 1.0,
+  "edge_res_mm": 0.225,
+  "max_air_mm": 5.765,
+  "max_substrate_mm": 2.688,
+  "substrate_cells": 5,
+  "end_criteria": 1e-05
+ },
+ "openEMS": "0.37.0",
+ "ncells": 435600,
+ "runtime_s": 260.79600620269775,
+ "f_min_s11": 2459000000.0,
+ "s11_min_db": -10.04692883526898,
+ "s11_band_worst_db": -5.936313190107992,
+ "bw10_mhz": 5.0,
+ "feed_len": 41.6,
+ "stub": [
+  30.37,
+  [
+   [
+    "L",
+    28.55
+   ],
+   [
+    "R",
+    4.0
+   ]
+  ]
+ ],
+ "layout_path_len": {
+  "P": 41.599999999999994
+ }
+}

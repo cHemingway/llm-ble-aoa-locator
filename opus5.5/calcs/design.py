@@ -88,8 +88,10 @@ def _(BLE_HI, BLE_LO, er, f0, mo, np, rf, tand):
         "Q_rad uses the Jackson-Alexopoulos closed form, Q_d = 1/tan d. "
         "**A single-tuned FR4 patch does not cover the band on either thickness**, and the eps_r "
         "tolerance moves the resonance by more than the bandwidth (next plot). openEMS agrees: "
-        "2.0 mm, single-tuned, gave a 64 MHz -10 dB bandwidth, 1.6 mm less. The fix used here is a "
-        "**shorted shunt stub on each feed (double-tuned match)** on 2.0 mm board, see section 2."
+        "2.0 mm, single-tuned, gave about 64 MHz -10 dB bandwidth (early, coarser mesh). The fix used here is a "
+        "**shorted shunt stub on each feed (double-tuned match)**, see section 2. With the stub, 1.6 mm "
+        "meets the spec in openEMS, so the board stays at **1.6 mm**: JLC Economic PCBA only accepts "
+        "0.8-1.6 mm boards, and a 2.0 mm board would need Standard PCBA (about +$47 per order, section 8)."
     )
     return (patch_rows,)
 
@@ -116,8 +118,11 @@ def _(mo):
         r"""
     ## 2. openEMS results for the single patch (with lid)
 
-    Final geometry: 2.0 mm FR4, L = 28.27 mm, W = 37.4 mm, inset 11.2 mm, notch gap 1.0 mm,
-    50 ohm GCPW feed 41.66 mm long, shorted stub 32.3 mm long joined 30.87 mm from the patch edge.
+    Final geometry: 1.6 mm FR4, L = 28.42 mm, W = 37.4 mm, inset 11.2 mm, notch gap 1.0 mm,
+    50 ohm GCPW feed 41.6 mm long, shorted stub 31.54 mm long (4 + 27.54 mm legs) joined 28.88 mm
+    from the patch edge (`sim/geom.py: Params`). An earlier 2.0 mm design and the first 1.6 mm tuning
+    were done on a mesh that turned out not to be converged (z cells above the copper too coarse);
+    those runs are kept in `sim/results/superseded_coarse_z/` and not used here.
     The stub was designed with `sim/match.py` (circuit model fitted to openEMS impedance data,
     then calibrated against one openEMS run with the stub) and verified in openEMS.
     """
@@ -134,10 +139,9 @@ def _(BLE_HI, BLE_LO, RES, json, mo, np, plt):
         return dict(np.load(_d / "result.npz")), json.load(open(_d / "meta.json"))
 
     _runs = [("nominal_lid", "nominal, lid"), ("nominal_nolid", "nominal, no lid"),
-             ("er42_lid", "eps_r 4.2"), ("er46_lid", "eps_r 4.6"), ("h18_lid", "h 1.8 mm"),
-             ("h22_lid", "h 2.2 mm"), ("lider26", "lid eps_r 2.6"), ("lider30", "lid eps_r 3.0"),
-             ("conv07_lid", "finer mesh (x0.7)"), ("t_h16", "1.6 mm, no stub, no lid"),
-             ("t_h20", "2.0 mm, no stub, no lid")]
+             ("er42_lid", "eps_r 4.2"), ("er46_lid", "eps_r 4.6"), ("h14_lid", "h 1.44 mm (-10 %)"),
+             ("h18_lid", "h 1.76 mm (+10 %)"), ("lider26", "lid eps_r 2.6"), ("lider30", "lid eps_r 3.0"),
+             ("conv07_lid", "finer mesh (x0.7)"), ("conv05_lid", "finer mesh (x0.5, edge 0.225)")]
     _fig, _ax = plt.subplots(figsize=(8, 4))
     _rows = "| run | worst S11 2402-2480 | -10 dB band | f(min S11) | realised gain | total eff. | runtime |\n|---|---|---|---|---|---|---|\n"
     patch_results = {}
@@ -169,8 +173,39 @@ def _(BLE_HI, BLE_LO, RES, json, mo, np, plt):
 
 
 @app.cell
+def _(RES, json, mo, np):
+    _f = RES / "array" / "lid" / "summary.json"
+    if not _f.exists():
+        _out = mo.md("Array results not found: run `sim/run_queue.sh` then `python sim/assemble_array.py lid`.")
+    else:
+        _s = json.load(open(_f))
+        _el = _s["elements"]
+        _rows = "| element | worst S_ii 2402-2480 (dB) | boresight realised gain 2402/2441/2480 (dBi) | phase centre offset from patch centre at 2441 (x, y mm) | phase-fit rms over +-40 deg (deg) |\n|---|---|---|---|---|\n"
+        for _e in _el:
+            _g = " / ".join(f"{v:.1f}" for v in _s["boresight_realised_gain_dbi"][_e])
+            _pc = _s["phase_centre_offset_xy_mm"][_e][1]
+            _rows += f"| {_e} | {_s['Sii_worst_band_db'][_e]:.1f} | {_g} | ({_pc[0]:+.1f}, {_pc[1]:+.1f}) | {_s['phase_centre_fit_rms_deg'][_e][1]:.1f} |\n"
+        _c = sorted(_s["coupling_worst_band_db"].items(), key=lambda kv: -kv[1])
+        _rows2 = "| pair | worst in-band coupling (dB) |\n|---|---|\n" + "".join(f"| {k} | {v:.1f} |\n" for k, v in _c[:8])
+        _out = mo.md(
+            "### Full 8-element array (lid fitted, real feeds and stubs)\n\n" + _rows +
+            f"\nStrongest couplings (all 28 pairs are in `sim/results/array/lid/array.s8p`; reciprocity check "
+            f"max |Sij - Sji| = {_s['reciprocity_max_abs_diff']:.4f}):\n\n" + _rows2 +
+            f"\nAcceptance: neighbour coupling < -15 dB: **{'met' if _c[0][1] < -15 else 'NOT met'}** "
+            f"(worst {_c[0][1]:.1f} dB). Element return loss < -10 dB in 2402-2480 MHz: "
+            f"**{'met' if max(_s['Sii_worst_band_db'].values()) < -10 else 'NOT met'}** "
+            f"(worst {max(_s['Sii_worst_band_db'].values()):.1f} dB). "
+            "Phase centres are offset from the patch centres (table); the server should use the embedded patterns "
+            "(`embedded_patterns.npz`, complex E_theta/E_phi referenced to the array centre) as the "
+            "steering vectors rather than ideal point sources."
+        )
+    _out
+    return
+
+
+@app.cell
 def _(mo):
-    mo.md(r"""## 3. Feed line geometry (GCPW, 2.0 mm FR4)""")
+    mo.md(r"""## 3. Feed line geometry (GCPW)""")
     return
 
 
@@ -182,16 +217,16 @@ def _(er, mo, rf):
         _z, _ee = rf.gcpw_fd(_w, 0.30, _h, er.value, gw=3.0, t=0.035, nx_fine=0.01)
         _z0, _ = rf.gcpw_fd(_w, 0.30, _h, er.value, gw=3.0, t=0.0, nx_fine=0.01)
         _rows += f"| {_h} | 0.30 | {_w:.2f} | {_zc:.1f} | {_z:.1f} | {_ee:.3f} | {_z0:.1f} |\n"
-    feed_w, feed_s, feed_eeff = 1.60, 0.30, rf.gcpw_fd(1.60, 0.30, 2.0, er.value, gw=3.0, t=0.035, nx_fine=0.01)[1]
+    feed_w, feed_s, feed_eeff = 1.48, 0.30, rf.gcpw_fd(1.48, 0.30, 1.6, er.value, gw=3.0, t=0.035, nx_fine=0.01)[1]
     mo.md(
         _rows
-        + "\n**Chosen: grounded CPW, w = 1.60 mm, s = 0.30 mm, 2.0 mm FR4**, via fence on both sides at 1.85 mm "
+        + "\n**Chosen: grounded CPW, w = 1.48 mm, s = 0.30 mm, 1.6 mm FR4**, via fence on both sides at 1.79 mm "
         "from the centre line, pitch <= 2.5 mm. The 2-D finite-difference solver (`rfcalc.gcpw_fd`) agrees "
         "with the closed form at t = 0 and with Hammerstad for microstrip; the Gupta thickness correction "
-        "over-corrects for this narrow gap, so the 2-D solver is the reference. The openEMS thru-line "
-        "extraction reads 60-64 ohm for the zero-thickness line (expected 52); treat FDTD line impedance "
-        "with care, the S11 results are referenced to 50 ohm. The 0.3 mm gap is >= 2x JLC's 0.127 mm "
-        "minimum, so etch tolerance moves Z0 by about +-2 ohm."
+        "over-corrects for this narrow gap, so the 2-D solver is the reference. openEMS (zero-thickness "
+        "copper) thru-line runs are in `sim/results/line/`; their port-extracted Z0 reads high (about "
+        "60 ohm) while S11 of the 60 mm line stays below -19 dB, so the extraction, not the line, is off. "
+        "The 0.3 mm gap is >= 2x JLC's 0.127 mm minimum; etch tolerance moves Z0 by about +-2 ohm."
     )
     return feed_eeff, feed_s, feed_w
 
@@ -320,7 +355,7 @@ def _(BLE_MID, C0, extra, gtag, mo, n_exp, np, patch_results, ptx, snr_req):
     _l_sw = 3 * 0.35 + 0.1                       # three SPDT levels + DC blocks
     _nf = 6.0
     _noise = -174 + 10 * np.log10(1e6) + _nf      # 1 MHz noise bandwidth
-    _sens = {"EFR32BG22 (1 Mbps, datasheet)": -98.9, "nRF52833 (1 Mbps, datasheet)": -95.0}
+    _sens = {"EFR32BG22 (1 Mbps, datasheet value from memory, UNVERIFIED)": -98.9, "nRF52833 (1 Mbps, datasheet value from memory, UNVERIFIED)": -95.0}
     _fspl1 = 20 * np.log10(4 * np.pi * 1.0 / (C0 / BLE_MID))
     def _range(prx_min, g_off):
         budget = ptx.value + gtag.value + _g_bs + g_off - _l_sw - extra.value - prx_min
@@ -395,8 +430,12 @@ def _(mo):
 
     Prices from the JLCPCB parts API on **2026-12-19** ("checked") or estimates ("EST"). Quantities
     are per unit; the price tier is chosen for the total over 5 units. JLC fees from
-    jlcpcb.com/help/article/pcb-assembly-faqs (Sep 2026): setup $8 per assembly order,
-    stencil $1.50, $3 per unique Extended part, $0.0017 per joint. PCB fabrication, shipping and
+    jlcpcb.com/help/article/pcb-assembly-price (updated 2026-10-22), Economic PCBA: setup $8.18
+    per assembled design, stencil $1.53, $3.07 feeder loading per unique Extended part, $0.0016 per
+    joint. Economic PCBA accepts 0.8-1.6 mm boards only; the 2.0 mm row uses Standard PCBA
+    (setup $25.56, stencil $8.21, $1.53 feeder loading on every unique part, 2 fixtures $16.42,
+    packing ~$0.5). The FAQ page (Sep 2026) quotes slightly older figures ($8 / $1.50 / $3 / $0.0017).
+    PCB fabrication, shipping and
     import VAT are **estimates**; check the instant quote before ordering.
     """
     )
@@ -442,7 +481,7 @@ def _():
     ]
     PCB_EST = {"ant": 32.0, "low": 6.0}   # USD for 5 boards: 188x180 mm 2-layer 2.0 mm; 60x55 mm 2-layer. ESTIMATES
 
-    def cost_model(two, chip, ship, vat_pct, n=N_UNITS):
+    def cost_model(two, chip, ship, vat_pct, n=N_UNITS, standard_ant=False):
         """Return (lines, summary) for a build variant."""
         def price(tiers, q):
             p = tiers[0][1]
@@ -455,6 +494,7 @@ def _():
         lines, parts = [], 0.0
         joints = {"ant": 0, "low": 0}
         ext = {"ant": set(), "low": set()}
+        uniq = {"ant": set(), "low": set()}
         for name, q, code, lib, tiers, board, status, j in BOM:
             if name.startswith(skip) or skipx in name or (board == "hdr" and not two):
                 continue
@@ -472,13 +512,20 @@ def _():
                 joints[brd] += j * q
             if lib == "ext":
                 ext[brd].add(code)
+            if lib != "thru":
+                uniq[brd].add(code)
             lines.append((name, q, code, lib, status, c))
         boards = ["ant", "low"] if two else ["ant"]
-        s = dict(parts=parts, setup=8.0 * len(boards), stencil=1.5 * len(boards),
+        s = dict(parts=parts, setup=8.18 * len(boards), stencil=1.53 * len(boards),
                  ext_n=sum(len(ext[b]) for b in boards), joints_n=sum(joints[b] for b in boards),
                  pcb=sum(PCB_EST[b] for b in boards), ship=ship + (3 if two else 0))
-        s["ext"] = 3.0 * s["ext_n"]
-        s["joints"] = 0.0017 * n * s["joints_n"]
+        s["ext"] = 3.07 * s["ext_n"]
+        if standard_ant:   # antenna board on Standard PCBA (needed for a 2.0 mm board)
+            s["setup"] += 25.56 - 8.18
+            s["stencil"] += 8.21 - 1.53
+            s["ext"] += 1.53 * len(uniq["ant"]) - 3.07 * len(ext["ant"]) + 16.42 + 0.5
+            s["pcb"] += 5.0          # EST: 2.0 mm thickness option
+        s["joints"] = 0.0016 * n * s["joints_n"]
         s["sub"] = s["parts"] + s["setup"] + s["stencil"] + s["ext"] + s["joints"] + s["pcb"]
         s["vat"] = (s["sub"] + s["ship"]) * vat_pct / 100
         s["total"] = s["sub"] + s["ship"] + s["vat"]
@@ -496,10 +543,10 @@ def _(chip, cost_model, mo, ship, variant, vat):
     for name, q, code, lib, status, c in _lines:
         _t += f"| {name} | {q} | {code} | {lib} | {status} | {c:.2f} |\n"
     _t += (f"| PCB fabrication ({'2 designs' if _two else '1 design'}, 5 each) | | | | EST | {_s['pcb']:.2f} |\n"
-           f"| JLC setup fee | | | | checked (FAQ) | {_s['setup']:.2f} |\n"
-           f"| stencil | | | | checked (FAQ) | {_s['stencil']:.2f} |\n"
-           f"| Extended-part loading ({_s['ext_n']} unique x $3) | | | | checked (FAQ) | {_s['ext']:.2f} |\n"
-           f"| SMT joints ({_s['joints_n']}/set x5 x $0.0017) | | | | checked (FAQ) | {_s['joints']:.2f} |\n"
+           f"| JLC setup fee | | | | checked (price page) | {_s['setup']:.2f} |\n"
+           f"| stencil | | | | checked (price page) | {_s['stencil']:.2f} |\n"
+           f"| Extended-part loading ({_s['ext_n']} unique x $3.07) | | | | checked (price page) | {_s['ext']:.2f} |\n"
+           f"| SMT joints ({_s['joints_n']}/set x5 x $0.0016) | | | | checked (price page) | {_s['joints']:.2f} |\n"
            f"| shipping | | | | EST | {_s['ship']:.2f} |\n"
            f"| UK import VAT {vat.value} % on goods + shipping | | | | rule | {_s['vat']:.2f} |\n"
            f"| **total for 5** | | | | | **{_s['total']:.2f}** |\n"
@@ -508,7 +555,9 @@ def _(chip, cost_model, mo, ship, variant, vat):
     for _v in (False, True):
         for _c in ("EFR32BG22", "nRF52833"):
             _u = cost_model(_v, _c, ship.value, vat.value)[1]
-            _cmp += f"| {'two boards' if _v else 'single board'} | {_c} | {_u['unit']:.2f} | {_u['total']:.2f} |\n"
+            _cmp += f"| {'two boards' if _v else 'single board'}, 1.6 mm | {_c} | {_u['unit']:.2f} | {_u['total']:.2f} |\n"
+    _u = cost_model(False, "EFR32BG22", ship.value, vat.value, standard_ant=True)[1]
+    _cmp += f"| single board, 2.0 mm (Standard PCBA) | EFR32BG22 | {_u['unit']:.2f} | {_u['total']:.2f} |\n"
     mo.md(_t + "\n**All variants**\n\n" + _cmp +
           "\nNot included: the PETG case (printed at home), NanoVNA/SDR test gear. "
           "Customs: JLC collects UK VAT at checkout for consignments up to GBP 135; above that the courier "

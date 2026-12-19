@@ -1,0 +1,35 @@
+=== 16:38:47 run_patch.py nominal_lid --lid --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4
+{"name": "nominal_lid", "ncells": 447120, "runtime_s": 226.29861855506897, "f_min_s11": 2476000000.0, "s11_min_db": -17.003500241765913, "s11_band_worst_db": -13.93536962121508, "bw10_mhz": 138.0}
+=== 16:42:36 run_array.py NW
+{"element": "NW", "ncells": 3044160, "runtime_s": 1377.5732913017273, "S_ii_band_worst_db": -15.273233528360937}
+=== 17:05:49 run_array.py N
+{"element": "N", "ncells": 3044160, "runtime_s": 1225.2279953956604, "S_ii_band_worst_db": -13.829057286608595}
+=== 17:26:30 run_array.py NE
+{"element": "NE", "ncells": 3044160, "runtime_s": 1266.5770523548126, "S_ii_band_worst_db": -13.667354097083788}
+=== 17:47:53 run_array.py E
+{"element": "E", "ncells": 3044160, "runtime_s": 1207.176409482956, "S_ii_band_worst_db": -14.665564188306222}
+=== 18:08:15 run_patch.py nominal_nolid --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4
+{"name": "nominal_nolid", "ncells": 397440, "runtime_s": 239.75858545303345, "f_min_s11": 2482000000.0, "s11_min_db": -18.108173155860904, "s11_band_worst_db": -12.188765902389347, "bw10_mhz": 132.0}
+=== 18:12:18 run_patch.py er42_lid --lid --er 4.2 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "er42_lid", "ncells": 447120, "runtime_s": 230.14209246635437, "f_min_s11": 2528000000.0, "s11_min_db": -18.5139455950172, "s11_band_worst_db": -6.930279701008066, "bw10_mhz": 138.0}
+=== 18:16:08 run_patch.py er46_lid --lid --er 4.6 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "er46_lid", "ncells": 447120, "runtime_s": 256.3092157840729, "f_min_s11": 2427000000.0, "s11_min_db": -15.897888092771202, "s11_band_worst_db": -6.253632006390494, "bw10_mhz": 137.0}
+=== 18:20:25 run_patch.py h14_lid --lid --h 1.44 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "h14_lid", "ncells": 447120, "runtime_s": 264.89344096183777, "f_min_s11": 2478000000.0, "s11_min_db": -22.535688364162517, "s11_band_worst_db": -11.446297384791283, "bw10_mhz": 123.0}
+=== 18:24:50 run_patch.py h18_lid --lid --h 1.76 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "h18_lid", "ncells": 422280, "runtime_s": 239.1341302394867, "f_min_s11": 2398000000.0, "s11_min_db": -15.956150607835859, "s11_band_worst_db": -13.44115105643574, "bw10_mhz": 147.0}
+=== 18:28:49 run_patch.py lider26 --lid --lid-er 2.6 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "lider26", "ncells": 447120, "runtime_s": 240.22617030143738, "f_min_s11": 2476000000.0, "s11_min_db": -17.115460879049323, "s11_band_worst_db": -13.767323677359544, "bw10_mhz": 137.0}
+=== 18:32:50 run_patch.py lider30 --lid --lid-er 3.0 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "lider30", "ncells": 447120, "runtime_s": 230.47252869606018, "f_min_s11": 2475000000.0, "s11_min_db": -16.87442515199337, "s11_band_worst_db": -14.077358728985201, "bw10_mhz": 138.0}
+=== 18:36:41 run_patch.py conv07_lid --lid --scale 0.7 --edge 0.3214 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4
+{"name": "conv07_lid", "ncells": 656208, "runtime_s": 338.4949474334717, "f_min_s11": 2481000000.0, "s11_min_db": -17.74941866970243, "s11_band_worst_db": -13.552604602807822, "bw10_mhz": 137.0}
+=== 18:42:23 run_patch.py conv05_lid --lid --scale 0.5 --edge 0.45 --feed-len 41.6 --stub-dist 28.88 --stub-legs L:27.54,R:4 --no-ff
+{"name": "conv05_lid", "ncells": 1138176, "runtime_s": 558.3516819477081, "f_min_s11": 2487000000.0, "s11_min_db": -19.589355266550907, "s11_band_worst_db": -12.640448064824099, "bw10_mhz": 137.0}
+=== 18:51:42 run_line.py h16_zg_s1.0 --h 1.6 --w 1.48 --gw 3 --scale 1.0
+{"ZL_2441": [60.088224295215696, 3.931427167645567], "eeff_2441": 2.6050964206775737, "loss_db_per_mm_2441": 0.005956032321410175, "s11_max_db": -19.423554858618417, "runtime_s": 37.61758303642273}
+=== 18:52:20 run_line.py h16_zg_s0.7 --h 1.6 --w 1.48 --gw 3 --scale 0.7
+{"ZL_2441": [60.1062958943665, 3.927113678486002], "eeff_2441": 2.6019018076473963, "loss_db_per_mm_2441": 0.0059796730588619765, "s11_max_db": -19.144673191756368, "runtime_s": 81.34702706336975}
+=== 18:53:42 run_line.py h16_zg_s0.5 --h 1.6 --w 1.48 --gw 3 --scale 0.5
+{"ZL_2441": [61.82370596126282, 3.889949088078843], "eeff_2441": 2.603306396247525, "loss_db_per_mm_2441": 0.00570924524679039, "s11_max_db": -21.056348052429335, "runtime_s": 128.51772451400757}
+=== done 18:55:51

@@ -1,0 +1,127 @@
+# Step 2 review: decisions and results before schematics/layout
+
+Status at the end of steps 1 (design notebook) and 2 (openEMS). Nothing in `hw/` or `case/` yet.
+Numbers below come from `calcs/design.py` and `sim/results/` (converged mesh, see `sim/README.md`).
+
+## Changes to the brief that need your approval
+
+### 1. RF switch: SKY13418 replaced by a tree of 7 x SKY13351-378LF
+
+SKY13418-485LF datasheet (201712F, Table 3): turn-on time 1.5 us typ, **2.2 us max**, measured from
+50 % of the control edge to 90 % of final RF power. Control-high is rated 1.35-2.7 V (3.0 V absolute max).
+
+- 2 us slots: the switch has the 2 us switch slot to settle before the sample slot. The typical value fits
+  with 0.5 us margin; the maximum overruns. "90 % RF power" says nothing about phase settling.
+- 1 us slots: does not fit at all (1.5 us typ against a 1 us switch slot).
+- 3.3 V GPIO exceeds the 2.7 V control rating, so it would also need level shifting.
+- The arXiv study that used this switch for BLE AoA (2204.12188) discarded 5 of 8 samples per antenna
+  slot because of switching transients.
+
+Proposed: a 3-level tree of SKY13351-378LF GaAs SPDTs (100 ns on/off, 1.8-5 V control, 0.35 dB typ IL,
+LCSC C129189, 9 065 in stock, $0.59 at 10+). Each level is driven by a complementary GPIO pair directly from
+the radio's antenna-switch pattern (6 GPIOs). Works with 1 us and 2 us slots. Cost +$3.5/unit over
+SKY13418, plus 16 x 10 pF DC-block capacitors (Basic part). Insertion loss about 1.1 dB through 3 levels
+against 0.7-0.95 dB for SKY13418.
+
+### 1b. Single 8-way switch instead of the tree (your question)
+
+I searched JLC/LCSC for every SP8T and read the datasheets of the candidates:
+
+| part | LCSC stock / price | tON (datasheet) | other limits | usable? |
+|---|---|---|---|---|
+| SKY13418-485LF (Skyworks, QFN-14 2x2) | C150871, 3 930 / $0.83 at 10+ | 1.5 us typ, 2.2 us max (to 90 % RF) | control-high max 2.7 V; RF7/8 have ~0.15 dB more IL and 6 dB less isolation than RF1-6; no DC blocks needed | only with 2 us slots, timing not guaranteed |
+| HMC253AQS24 (ADI, SSOP-24) | C579535, **1** / $21.84 | 90 ns | specified DC-2.5 GHz only, 1.4 dB IL at 2.5 GHz, +5 V supply | no: stock and price |
+| PE42582 (pSemi, LGA-32) | C500479, **2** / $13.08 | 227 ns (settling 870 ns typ / 1.4 us max to 0.05 dB) | **25 kHz maximum switching rate** in normal mode; faster needs an external -3 V supply | no: rate limit, stock, price |
+| HMC321, BGS18 (MIPI control), RFSW8000 | 0 in stock | - | - | no |
+
+So the only single-chip option is the SKY13418. If you prefer it to the tree:
+
+- Use 2 us switch/sample slots only. The switch has the 2 us switch slot plus 1.125 us into the sample slot
+  (3.1 us) before the radio samples, so tON max 2.2 us fits *if* the stack switches at the start of the
+  switch slot. The datasheet gives no phase-settling figure. The arXiv BLE AoA study with this exact
+  switch (2204.12188) reported switching transients corrupting most samples, so measure it at bring-up
+  (the plan would add a switch-transient test).
+- 3 resistor dividers (Basic parts) bring 3.3 V GPIO down to ~1.8 V for V1-V3. 3 GPIOs instead of 6.
+- Saves ~$3.5/unit in parts (cost model: single board ~$34.5/unit), 16 DC-block caps and 6 small packages.
+- RF layout becomes a star: 8 feeds leave one 2x2 mm package on all four sides, so equal lengths need
+  meanders on the N/S/E/W feeds (~110 mm each against 41.6 mm feeds + ~50 mm of symmetric tree today:
+  similar total loss). The array model must be rebuilt and re-run (~2 h of simulation) before layout.
+
+My recommendation stays with the tree: it is the only option that settles well inside both 1 us and
+2 us slots with datasheet margin. The SKY13418 is a reasonable cost-down if you accept 2 us slots and
+treat switch settling as a bring-up risk.
+
+### 2. Patch bandwidth: shorted-stub double-tuned feed on 1.6 mm FR4
+
+A single-tuned FR4 patch has a -10 dB bandwidth of roughly 55-65 MHz on 1.6-2.0 mm. BLE needs 78 MHz,
+and FR4 eps_r tolerance moves the resonance by +-50 MHz. Each patch feed now carries a 31.5 mm shorted
+shunt stub (copper only, no extra parts). Result with the lid fitted, at nominal eps_r 4.4:
+S11 <= -13.9 dB across 2402-2480 MHz, -10 dB band 2371-2508 MHz.
+
+I kept the board at **1.6 mm**: JLC Economic PCBA only takes 0.8-1.6 mm. A 2.0 mm board forces
+Standard PCBA (setup $25.56, stencil $8.21, fixtures, feeder fees), about +$11/unit.
+
+### 3. Mesh issue found and fixed during step 2
+
+The first tuning was done on a mesh whose z cells just above the top copper were too coarse (1 mm next to
+0.32 mm substrate cells). A convergence check exposed it: the GCPW eps_eff and the double-tuned response
+moved with mesh density. With a graded z mesh the line eps_eff is identical at 1.0x / 0.7x / 0.5x cell
+size and the patch response agrees within about 0.4 dB between 1.0x and 0.7x. Everything was retuned
+and re-run on the fixed mesh. The superseded runs are archived in `sim/results/superseded_coarse_z/`.
+
+## Results (lid fitted: PETG 2.0 mm thick, 5.0 mm air gap, eps_r 2.8)
+
+| item | result | target |
+|---|---|---|
+| single patch S11, 2402-2480 MHz | <= -13.9 dB (mesh 0.7x: -13.4, 0.5x: -12.4 dB) | < -10 dB |
+| array element S_ii (all 8, others terminated) | <= -13.7 dB | < -10 dB |
+| neighbour coupling, worst in band | -21.3 dB (N-NE) | < -15 dB |
+| single patch realised gain (incl. 41.6 mm feed, stub, mismatch) | 1.9 / 2.3 / 1.8 dBi at 2402/2441/2480; 0.7x mesh gives 2.7 / 3.2 / 2.9 dBi, so **gain is not mesh-converged** (likely ~1 dB conservative) | - |
+| single patch directivity / total efficiency | 6.3 dBi / 40 % | - |
+| embedded element realised gain at boresight | 0.5-1.6 dBi | - |
+| phase-centre offset from patch centre | 0.6-5.9 mm in plane; pattern phase fits a point source to <= 3.1 deg rms over +-40 deg | - |
+| feed length matching | 8 x 41.59 mm, identical by construction (0 deg) | +-5 deg |
+| lid detuning | -10 dB band 2382-2513 MHz without lid, 2372-2509 MHz with lid (lower edge -10 MHz, upper -4 MHz); worst in band -12.2 dB without lid | - |
+| lid eps_r 2.6 / 3.0 | -13.8 / -14.1 dB worst in band | - |
+| board thickness 1.44 / 1.76 mm (+-10 %) | -11.4 / -13.4 dB worst in band | - |
+| FR4 eps_r 4.2 / 4.6 | **-6.9 / -6.3 dB** worst in band | - |
+
+The eps_r sensitivity is the weak point: a +-0.2 shift in the board's actual eps_r detunes the band
+edge to about -6.5 dB (about 1 dB mismatch loss). It does not stop AoA working, since all eight patches
+share the same laminate and calibration removes common phase. The bring-up plan measures each patch,
+and the stub length can be trimmed on a v2 once the real eps_r is known.
+
+Patch gain is low (about 2 dBi realised) because of FR4 loss (tan d 0.018 assumed). The link budget
+in the notebook uses it.
+
+## Costs (5 units, per unit, incl. 20 % UK VAT; PCB, shipping and VAT are estimates)
+
+| build | EFR32BG22 | nRF52833 |
+|---|---|---|
+| single board, 1.6 mm (recommended) | $37.85 | $39.68 |
+| two boards, 1.6 mm | $42.53 | $44.36 |
+| single board, 2.0 mm (Standard PCBA) | $49.23 | - |
+
+## Questions for you
+
+1. **AoA radio:** EFR32BG22C224F512IM32 or nRF52833-QDAA? I recommend the **EFR32BG22**. It matches your
+   server-side Silabs RTL library, is $1.6 cheaper, and the LCSC part C3606807 has 2 503 in stock.
+2. **Switch:** 7 x SKY13351 tree (recommended) or a single SKY13418 with 2 us slots only (section 1b)?
+3. **Board split:** I recommend the **single board**: about $4.7/unit cheaper, one JLC assembly. The
+   ESP32-C3-MINI-1 sits on a tab beyond the array's ground outline, antenna end outward.
+   Choose two boards if you want to reuse the lower board or swap antenna boards later.
+4. **1.6 mm + stub** (Economic PCBA) rather than 2.0 mm: OK?
+
+## Not verified / open
+
+- FR4 eps_r and tan d at 2.4 GHz are assumptions (JLC publishes 4.5 with no frequency and no tan d).
+- PCB fabrication price ($32 for 5 boards of 188 x 180 mm), shipping and VAT handling are estimates.
+- JLC fee pages disagree slightly (FAQ Sep 2026 vs price page Oct 2026). The price page is used.
+- The radio's RF matching network values come from the vendor reference design at schematic time.
+- Sensitivity figures (EFR32BG22 -98.9 dBm, nRF52833 -95 dBm) and the ESP32-C3 350 mA peak come from
+  memory, not checked against current datasheets.
+- openEMS models copper as zero-thickness PEC and ignores solder mask (about -0.3 to -0.5 % on the
+  resonance) and conductor loss.
+- Array convergence was not run separately. It uses the same mesh rules as the single patch.
+- Mesh convergence is good, not perfect: the lower band edge moves up ~8 MHz and in-band worst S11 goes
+  from -13.9 to -12.4 dB between 1.0x and 0.5x cell size. The spec holds at all three levels.

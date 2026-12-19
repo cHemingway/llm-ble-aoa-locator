@@ -1,0 +1,55 @@
+{
+ "name": "s2_lid",
+ "params": {
+  "h": 2.0,
+  "er": 4.4,
+  "tand": 0.018,
+  "L": 28.27,
+  "W": 37.4,
+  "y0": 11.2,
+  "g": 1.0,
+  "w": 1.6,
+  "s": 0.3,
+  "gw": 1.5,
+  "c": 3.0,
+  "lid": true,
+  "lid_gap": 5.0,
+  "lid_t": 2.0,
+  "lid_er": 2.8,
+  "lid_tand": 0.015,
+  "pitch": 61.4,
+  "margin": 14.0
+ },
+ "mesh": {
+  "scale": 1.0,
+  "edge_res_mm": 0.225,
+  "max_air_mm": 5.765,
+  "max_substrate_mm": 2.688,
+  "substrate_cells": 5,
+  "end_criteria": 1e-05
+ },
+ "openEMS": "0.37.0",
+ "ncells": 329616,
+ "runtime_s": 207.48034501075745,
+ "f_min_s11": 2475000000.0,
+ "s11_min_db": -13.915585014322273,
+ "s11_band_worst_db": -12.93083690806399,
+ "bw10_mhz": 152.0,
+ "feed_len": 41.4,
+ "stub": [
+  30.87,
+  [
+   [
+    "L",
+    28.3
+   ],
+   [
+    "R",
+    4.0
+   ]
+  ]
+ ],
+ "layout_path_len": {
+  "P": 41.4
+ }
+}

@@ -1,0 +1,27 @@
+=== 13:38:36 run_patch.py nominal_lid --lid --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4
+{"name": "nominal_lid", "ncells": 338800, "runtime_s": 226.50317573547363, "f_min_s11": 2405000000.0, "s11_min_db": -15.010878125145656, "s11_band_worst_db": -11.118330635108151, "bw10_mhz": 145.0}
+=== 13:42:26 run_array.py NW
+{"element": "NW", "ncells": 2319632, "runtime_s": 1030.2377054691315, "S_ii_band_worst_db": -10.90379156073543}
+=== 13:59:50 run_array.py N
+{"element": "N", "ncells": 2319632, "runtime_s": 933.928994178772, "S_ii_band_worst_db": -9.983684933355267}
+=== 14:15:39 run_array.py NE
+{"element": "NE", "ncells": 2319632, "runtime_s": 947.9329237937927, "S_ii_band_worst_db": -10.572906876782248}
+=== 14:31:42 run_array.py E
+{"element": "E", "ncells": 2319632, "runtime_s": 968.7569296360016, "S_ii_band_worst_db": -11.086904179642147}
+=== 14:48:05 run_patch.py nominal_nolid --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4
+{"name": "nominal_nolid", "ncells": 302500, "runtime_s": 202.9459445476532, "f_min_s11": 2487000000.0, "s11_min_db": -14.246716655542656, "s11_band_worst_db": -12.005175356021962, "bw10_mhz": 134.0}
+=== 14:51:30 run_patch.py er42_lid --lid --er 4.2 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4 --no-ff
+{"name": "er42_lid", "ncells": 338800, "runtime_s": 220.71847867965698, "f_min_s11": 2460000000.0, "s11_min_db": -14.49104513048522, "s11_band_worst_db": -6.772187961698672, "bw10_mhz": 146.0}
+=== 14:55:11 run_patch.py er46_lid --lid --er 4.6 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4 --no-ff
+{"name": "er46_lid", "ncells": 338800, "runtime_s": 218.26138472557068, "f_min_s11": 2354000000.0, "s11_min_db": -15.566118742550422, "s11_band_worst_db": -8.36589460803652, "bw10_mhz": 142.0}
+=== 14:58:50 run_patch.py h14_lid --lid --h 1.44 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4 --no-ff
+{"name": "h14_lid", "ncells": 338800, "runtime_s": 223.36871242523193, "f_min_s11": 2416000000.0, "s11_min_db": -13.62635343914647, "s11_band_worst_db": -11.964250276190818, "bw10_mhz": 139.0}
+=== 15:02:34 run_patch.py h18_lid --lid --h 1.76 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4 --no-ff
+{"name": "h18_lid", "ncells": 338800, "runtime_s": 211.4539918899536, "f_min_s11": 2394000000.0, "s11_min_db": -16.123791471286125, "s11_band_worst_db": -10.533687308911874, "bw10_mhz": 150.0}
+=== 15:06:05 run_patch.py lider26 --lid --lid-er 2.6 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4 --no-ff
+{"name": "lider26", "ncells": 338800, "runtime_s": 212.43379664421082, "f_min_s11": 2405000000.0, "s11_min_db": -14.846490936927419, "s11_band_worst_db": -11.117629620890582, "bw10_mhz": 145.0}
+=== 15:09:38 run_patch.py lider30 --lid --lid-er 3.0 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4 --no-ff
+{"name": "lider30", "ncells": 338800, "runtime_s": 211.35287165641785, "f_min_s11": 2404000000.0, "s11_min_db": -15.190411932397577, "s11_band_worst_db": -11.09794349467526, "bw10_mhz": 145.0}
+=== 15:13:10 run_patch.py conv07_lid --lid --scale 0.7 --feed-len 41.6 --stub-dist 30.37 --stub-legs L:28.55,R:4
+{"name": "conv07_lid", "ncells": 660960, "runtime_s": 649.9799971580505, "f_min_s11": 2473000000.0, "s11_min_db": -30.093630622783458, "s11_band_worst_db": -10.200227308512561, "bw10_mhz": 107.0}
+=== done 15:24:03
