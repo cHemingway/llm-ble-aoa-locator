@@ -146,7 +146,7 @@ add("SW2", f"{JLC}:TS-1187A-B-A-B", f"{JLC}:SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H
 R("R9", "1k", "+3V1", "LED_A", B)
 add("D1", "Device:LED", FP_LED, "red", {"2": "LED_A", "1": "ESP_LED_N"}, "C2286", block=B,
     note="status LED, active low on IO2")
-R("R12", "10k", "+3V1", "NRF_PWR_EN", B, note="RF LDO enabled unless the ESP32 pulls IO10 low")
+R("R12", "10k", "+3V1", "NRF_PWR_EN", B, note="RF LDO enabled unless the ESP32 pulls IO7 low")
 
 # --------------------------------------------------------------------------- nRF52833
 B = "nRF52833"
@@ -253,7 +253,7 @@ def part(ref):
 
 
 def switch_truth_table():
-    """element -> (P0.04=SW_VC1, P0.05=SW_VC2, P1.09=SW_LEAF_A, P0.11=SW_LEAF_B)."""
+    """element -> (SW_VC1 = P0.17, SW_VC2 = P0.15, SW_LEAF_A = P1.09, SW_LEAF_B = P0.11)."""
     leaf_pin = {v: k for k, v in ROOT_TO_LEAF.items()}
     tt = {}
     for ref, leaf, e1, e2 in LEAVES:

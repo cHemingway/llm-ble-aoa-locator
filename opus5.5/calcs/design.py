@@ -325,7 +325,10 @@ def _(cte_len, mo, slot):
         "study with this switch (2204.12188) discarded 5 of 8 samples per antenna period because of switching "
         "transients. **Recommendation: a 3-level tree of 7x SKY13351-378LF** (GaAs SPDT, 100 ns, 1.8-5 V "
         "control, 0.35 dB typ IL each, LCSC C129189). Each level is driven directly by a GPIO pair "
-        "(V1/V2 complementary), 6 lines total, from the radio's antenna-switch pattern. Works for 1 us and 2 us slots."
+        "(V1/V2 complementary), 6 lines total, from the radio's antenna-switch pattern. Works for 1 us and 2 us slots.\n\n"
+        "**Built (step 3): 2-level tree, SKY13575-639LF SP4T root (400 ns typ / 500 ns max) feeding "
+        "4x SKY13351-378LF SPDT leaves**, 4 control lines (truth table in `docs/pinout.md`). "
+        "Root + leaf settle in < 0.6 us, inside the 1 us switch slot."
     )
     return
 
@@ -394,30 +397,40 @@ def _(mo, theta_ja, vin):
     loads = [  # (name, typical mA, peak mA, source)
         ("ESP32-C3-MINI-1 WiFi TX burst (802.11b, +20 dBm)", 0, 350, "Espressif MINI-1 datasheet: 350 mA peak; UNVERIFIED revision"),
         ("ESP32-C3 average while streaming (assumed ~20 % TX duty)", 120, 0, "estimate"),
-        ("AoA radio RX + CPU (EFR32BG22 ~3.6 mA RX; nRF52833 ~6 mA)", 8, 12, "datasheets, rounded up"),
-        ("7x SKY13351 (5 uA each) + pull-ups", 0.1, 0.1, "datasheet"),
         ("LED (1x, 2 mA)", 2, 2, "design"),
-        ("LDO quiescent (AMS1117)", 5, 5, "datasheet typ 5 mA"),
+        ("AMS1117-ADJ quiescent + R3/R4 divider", 5, 5, "datasheet typ 5 mA"),
+    ]
+    rf_loads = [  # on the separate +3V0_RF rail (ME6211C30 from VBUS)
+        ("nRF52833 RX + CPU", 8, 12, "datasheet ~6 mA RX, rounded up"),
+        ("SKY13575 + 4x SKY13351", 0.1, 0.1, "datasheets (uA-level)"),
+        ("ME6211 quiescent", 0.1, 0.1, "datasheet typ 40 uA"),
     ]
     _typ = sum(l[1] for l in loads)
-    _peak = 350 + 8 + 0.1 + 2 + 5
-    _vout = 3.3
+    _peak = 350 + 2 + 5
+    _rf_typ = sum(l[1] for l in rf_loads)
+    _rf_peak = sum(l[2] for l in rf_loads)
+    _vout = 3.14
     _p_typ = (vin.value - _vout) * _typ / 1e3
     _p_peak = (vin.value - _vout) * _peak / 1e3
     _drop_ok = vin.value - 0.25 - _vout  # 0.25 V cable/connector allowance
-    _rows = "| load | typ (mA) | peak (mA) | source |\n|---|---|---|---|\n" + "".join(
-        f"| {n} | {t} | {p} | {s} |\n" for n, t, p, s in loads)
+    _rows = "| rail | load | typ (mA) | peak (mA) | source |\n|---|---|---|---|---|\n" + "".join(
+        f"| +3V1 | {n} | {t} | {p} | {s} |\n" for n, t, p, s in loads) + "".join(
+        f"| +3V0_RF | {n} | {t} | {p} | {s} |\n" for n, t, p, s in rf_loads)
     mo.md(
         _rows
-        + f"\n**3.3 V rail: {_typ:.0f} mA typical, {_peak:.0f} mA peak.** 5 V rail: the same (LDO pass-through) "
-        f"= {5*_typ/1e3:.2f} W from USB typical.\n\n"
-        f"AMS1117-3.3 (LCSC C6186, Basic part): dissipation {_p_typ:.2f} W typical -> "
+        + f"\n**+3V1 rail (3.14 V): {_typ:.0f} mA typical, {_peak:.0f} mA peak. +3V0_RF: {_rf_typ:.0f} mA typical, "
+        f"{_rf_peak:.0f} mA peak** (ME6211 dissipation {(vin.value - 3.0) * _rf_peak / 1e3:.3f} W, 100 mV dropout "
+        f"at 100 mA). USB draw {5*(_typ + _rf_typ)/1e3:.2f} W typical.\n\n"
+        "+3V1 is trimmed to 3.14 V (R3/R4 = 220/330 ohm, V = 1.25 V x (1 + 330/220)) so ESP32 outputs stay "
+        "below the nRF's VDD + 0.3 V limit without series resistors. The RF rail is a separate LDO from VBUS, so "
+        "ESP32 WiFi bursts do not modulate the radio and switch supply.\n\n"
+        f"AMS1117-ADJ (LCSC C6188): dissipation {_p_typ:.2f} W typical -> "
         f"junction rise {_p_typ*theta_ja.value:.0f} C; WiFi bursts {_p_peak:.2f} W for ms-scale bursts "
         f"(thermal time constant of SOT-223 is seconds, so the average dominates). "
         f"Headroom at the LDO input after 0.25 V cable drop: {_drop_ok:.2f} V vs ~1.0 V dropout at 0.35 A: "
         f"{'OK' if _drop_ok > 1.0 else 'MARGINAL'}.\n\n"
         "**LDO chosen over a buck:** 0.25 W saved is irrelevant on USB power, an LDO adds no switching spurs "
-        "next to a 2.4 GHz receiver, it is a JLC Basic part, and it needs 2 capacitors. "
+        "next to a 2.4 GHz receiver, and it needs 2 capacitors. "
         "Total heat in the case is < 1 W, so the enclosure needs no ventilation (surface ~0.08 m^2, "
         "natural convection ~5 W/m^2K -> < 3 C internal rise)."
     )
@@ -428,17 +441,24 @@ def _(mo, theta_ja, vin):
 def _(mo):
     mo.md(
         r"""
-    ## 8. Cost model (5 units)
+    ## 8. Cost model (5 units, as built)
 
-    Prices from the JLCPCB parts API on **2026-12-19** ("checked") or estimates ("EST"). Quantities
-    are per unit; the price tier is chosen for the total over 5 units. JLC fees from
-    jlcpcb.com/help/article/pcb-assembly-price (updated 2026-10-22), Economic PCBA: setup $8.18
-    per assembled design, stencil $1.53, $3.07 feeder loading per unique Extended part, $0.0016 per
-    joint. Economic PCBA accepts 0.8-1.6 mm boards only; the 2.0 mm row uses Standard PCBA
-    (setup $25.56, stencil $8.21, $1.53 feeder loading on every unique part, 2 fixtures $16.42,
-    packing ~$0.5). The FAQ page (Sep 2026) quotes slightly older figures ($8 / $1.50 / $3 / $0.0017).
-    PCB fabrication, shipping and
-    import VAT are **estimates**; check the instant quote before ordering.
+    The BOM is read from `hw/netlist.py`, so this table follows the schematic: every assembled
+    part, grouped by LCSC code. Unit prices and Basic/Extended status come from the JLCPCB parts
+    API on **2026-12-19**. The price tier is chosen for the 5-unit total; JLC places at least
+    20 of each small Basic part.
+
+    JLC fees are from jlcpcb.com/help/article/pcb-assembly-price (updated 2026-10-22), Economic
+    PCBA:
+    - setup $8.18 and stencil $1.53 per design
+    - $3.07 feeder loading per unique Extended part (counted for "preferred Extended" too — UNVERIFIED whether JLC waives it)
+    - $0.0016 per solder joint
+
+    Joints per part are the pins listed in the netlist. The module and connector use their pad count.
+
+    Estimates (EST), to be checked against the instant quote before ordering: PCB fabrication
+    (220 × 179 mm, 2-layer, 1.6 mm, 5 pcs), DHL shipping, UK import VAT.
+    The EFR32BG22 and two-board variants were costed in step 2 (`docs/step2_review.md`).
     """
     )
     return
@@ -446,88 +466,85 @@ def _(mo):
 
 @app.cell
 def _(mo):
-    variant = mo.ui.dropdown(["single board", "two boards"], value="single board", label="build")
-    chip = mo.ui.dropdown(["EFR32BG22", "nRF52833"], value="nRF52833", label="AoA radio (chosen: nRF52833)")
     ship = mo.ui.slider(10, 60, 1, value=30, label="shipping DHL (USD, EST)", show_value=True)
     vat = mo.ui.slider(0, 25, 1, value=20, label="UK import VAT %", show_value=True)
-    mo.hstack([variant, chip, ship, vat])
-    return chip, ship, variant, vat
+    pcb_est = mo.ui.slider(20, 80, 1, value=38, label="PCB fab, 5 pcs (USD, EST)", show_value=True)
+    mo.hstack([ship, vat, pcb_est])
+    return pcb_est, ship, vat
 
 
 @app.cell
 def _():
-    N_UNITS = 5
-    # (item, qty per unit, LCSC, lib, [(min_qty, price)], board, status, joints per part)
-    # board: ant = antenna board, low = lower board, both = split across boards, hdr = only for two boards
-    BOM = [
-        ("EFR32BG22C224F512IM32", 1, "C3606807", "ext", [(1, 3.2481), (10, 2.8394), (30, 2.5838)], "ant", "checked", 33),
-        ("nRF52833-QDAA", 1, "C3007767", "ext", [(1, 4.8794), (10, 4.7003), (30, 4.5945)], "ant", "checked", 41),
-        ("SKY13351-378LF SPDT", 7, "C129189", "ext", [(1, 0.705), (10, 0.5862), (30, 0.5275), (100, 0.4689)], "ant", "checked", 7),
-        ("38.4 MHz crystal 2016 (TZ3398B) [EFR32]", 1, "C498202", "ext", [(1, 0.2283), (50, 0.1845)], "ant", "checked", 4),
-        ("32 MHz crystal 2016 (X201632MMB4SI) [nRF]", 1, "C383840", "ext", [(1, 0.1083), (50, 0.0885)], "ant", "checked", 4),
-        ("10 pF C0G 0402 (DC blocks, RF)", 16, "C32949", "basic", [(1, 0.0049)], "ant", "checked", 2),
-        ("100 nF 0402", 12, "C1525", "basic", [(1, 0.0029)], "ant", "checked", 2),
-        ("1 uF 0402", 4, "C52923", "basic", [(1, 0.0043)], "ant", "checked", 2),
-        ("10 uF 0603", 4, "C19702", "basic", [(1, 0.0098)], "both", "checked", 2),
-        ("RF match L/C 0402 (2-3 parts, values TBD)", 3, "TBD", "ext", [(1, 0.02)], "ant", "EST", 2),
-        ("0R 0402 (RF select, U.FL path DNP)", 2, "C17168", "basic", [(1, 0.001)], "ant", "checked", 2),
-        ("U.FL receptacle (GT-RF1125A-01G)", 1, "C5299419", "ext", [(1, 0.0394)], "ant", "checked", 3),
-        ("10k / 5.1k / misc 0402 resistors", 10, "C25744", "basic", [(1, 0.0009)], "both", "checked", 2),
-        ("ESP32-C3-MINI-1-N4", 1, "C2838502", "ext", [(1, 3.1097), (10, 2.7466)], "low", "checked", 61),
-        ("AMS1117-3.3 SOT-223", 1, "C6186", "basic", [(1, 0.2003)], "low", "checked", 4),
-        ("USBLC6-2SC6 ESD", 1, "C7519", "ext", [(1, 0.1614)], "low", "checked", 6),
-        ("USB-C 16P TYPE-C-31-M-12", 1, "C165948", "ext", [(1, 0.186)], "low", "checked", 20),
-        ("Tactile switch TS-1187A (boot, reset)", 2, "C318884", "basic", [(1, 0.0196)], "low", "checked", 4),
-        ("LED 0603 red KT-0603R", 1, "C2286", "basic", [(1, 0.0076)], "low", "checked", 2),
-        ("2.54 mm header 1x40 (cut, hand-soldered) [two-board only]", 1, "C2337", "thru", [(1, 0.1635)], "hdr", "checked", 0),
-    ]
-    PCB_EST = {"ant": 32.0, "low": 6.0}   # USD for 5 boards: 188x180 mm 2-layer 2.0 mm; 60x55 mm 2-layer. ESTIMATES
+    import importlib
+    from pathlib import Path as _P
+    import sys as _sys
+    _sys.path.insert(0, str(_P(__file__).resolve().parent.parent / "hw"))
+    import netlist as NL
+    importlib.reload(NL)
 
-    def cost_model(two, chip, ship, vat_pct, n=N_UNITS, standard_ant=False):
-        """Return (lines, summary) for a build variant."""
+    N_UNITS = 5
+    # LCSC -> (MPN, library: basic / ext / pref = preferred Extended, [(min qty, USD)]), JLC API 2026-12-19
+    PRICES = {
+        "C1525": ("CL05B104KO5NNNC", "basic", [(1, 0.0021), (1000, 0.0016), (3000, 0.0014), (10000, 0.0013)]),
+        "C1546": ("0402CG101J500NT", "basic", [(1, 0.0015), (1000, 0.0012), (3000, 0.0009), (10000, 0.0008)]),
+        "C1547": ("0402CG120J500NT", "basic", [(1, 0.0019), (1000, 0.0014), (3000, 0.0012), (10000, 0.001)]),
+        "C1550": ("0402CG1R0C500NT", "pref", [(1, 0.0026), (1000, 0.002), (3000, 0.0017), (10000, 0.0014)]),
+        "C1551": ("0402CG1R2C500NT", "ext", [(1, 0.0022), (1000, 0.0017), (3000, 0.0014), (10000, 0.0012)]),
+        "C2286": ("KT-0603R", "basic", [(1, 0.0076), (1000, 0.0058), (4000, 0.0046), (8000, 0.004)]),
+        "C6188": ("AMS1117-ADJ", "ext", [(1, 0.2394), (50, 0.1883), (150, 0.1664), (500, 0.1391)]),
+        "C7519": ("USBLC6-2SC6", "ext", [(1, 0.1614), (50, 0.1269), (150, 0.1101), (500, 0.0951)]),
+        "C11702": ("0402WGF1001TCE", "basic", [(1, 0.001), (1000, 0.0008), (3000, 0.0007), (10000, 0.0006)]),
+        "C17168": ("0402WGF0000TCE", "basic", [(1, 0.001), (1000, 0.0008), (3000, 0.0007), (10000, 0.0007)]),
+        "C19666": ("CL10A475KO8NNNC", "basic", [(1, 0.0136), (100, 0.0102), (300, 0.0087), (1000, 0.0076)]),
+        "C19702": ("CL10A106KP8NNNC", "basic", [(1, 0.0098), (200, 0.0076), (600, 0.0066), (4000, 0.0058)]),
+        "C25091": ("0402WGF2200TCE", "basic", [(1, 0.0016), (1000, 0.0013), (3000, 0.0011), (10000, 0.0011)]),
+        "C25104": ("0402WGF3300TCE", "basic", [(1, 0.001), (1000, 0.0008), (3000, 0.0007), (10000, 0.0007)]),
+        "C25744": ("0402WGF1002TCE", "basic", [(1, 0.0009), (1000, 0.0007), (3000, 0.0006), (10000, 0.0005)]),
+        "C25905": ("0402WGF5101TCE", "basic", [(1, 0.0008), (1000, 0.0006), (3000, 0.0005), (10000, 0.0005)]),
+        "C32949": ("CL05C100JB5NNNC", "basic", [(1, 0.0049), (500, 0.0039), (1500, 0.0033), (10000, 0.0029)]),
+        "C52923": ("CL05A105KA5NQNC", "basic", [(1, 0.0043), (1000, 0.0034), (3000, 0.003), (10000, 0.0027)]),
+        "C86061": ("LQG15HS2N2S02D", "ext", [(1, 0.022), (500, 0.0178), (1500, 0.0154), (10000, 0.0126)]),
+        "C86065": ("LQG15HS4N7S02D", "ext", [(1, 0.0183), (1000, 0.0145), (3000, 0.0124), (10000, 0.0111)]),
+        "C107031": ("CC0402KRX7R9BB821", "ext", [(1, 0.0024), (1000, 0.0018), (3000, 0.0015), (10000, 0.0013)]),
+        "C129189": ("SKY13351-378LF", "ext", [(1, 0.705), (10, 0.5862), (30, 0.5275), (100, 0.4689)]),
+        "C165948": ("TYPE-C-31-M-12", "ext", [(1, 0.186), (50, 0.1469), (150, 0.1277), (1000, 0.1036)]),
+        "C318884": ("TS-1187A-B-A-B", "basic", [(1, 0.0196), (200, 0.0149), (600, 0.0128), (4000, 0.011)]),
+        "C403651": ("ME6211C30M5G-N", "ext", [(1, 0.0606), (100, 0.0476), (300, 0.0411), (3000, 0.0349)]),
+        "C718072": ("X201632MKB4SI", "ext", [(1, 0.1098), (50, 0.0868), (150, 0.0753), (500, 0.0668)]),
+        "C2654730": ("SKY13575-639LF", "ext", [(1, 1.5777), (10, 1.3351), (30, 1.2016), (100, 0.9508)]),
+        "C2838502": ("ESP32-C3-MINI-1-N4", "ext", [(1, 3.1097), (10, 2.7466), (30, 2.561), (100, 2.1963)]),
+        "C3007767": ("NRF52833-QDAA-R7", "ext", [(1, 4.8794), (10, 4.7003), (30, 4.5945), (100, 4.4887)]),
+        "C5299419": ("GT-RF1125A-01G", "ext", [(1, 0.0394), (100, 0.0316), (300, 0.0276), (1000, 0.0243)]),
+    }
+    JOINTS = {"U4": 61, "J1": 20}       # pad counts where the netlist lists only the used pins
+
+    def cost_model(ship, vat_pct, pcb, n=N_UNITS):
         def price(tiers, q):
             p = tiers[0][1]
             for mq, pr in tiers:
                 if q >= mq:
                     p = pr
             return p
-        skip = "nRF52833" if chip == "EFR32BG22" else "EFR32BG22"
-        skipx = "[nRF]" if chip == "EFR32BG22" else "[EFR32]"
-        lines, parts = [], 0.0
-        joints = {"ant": 0, "low": 0}
-        ext = {"ant": set(), "low": set()}
-        uniq = {"ant": set(), "low": set()}
-        for name, q, code, lib, tiers, board, status, j in BOM:
-            if name.startswith(skip) or skipx in name or (board == "hdr" and not two):
+        groups = {}
+        for part in NL.PARTS:
+            if not part.in_bom or part.dnp:
                 continue
+            g = groups.setdefault(part.lcsc, {"refs": [], "value": part.value, "joints": 0})
+            g["refs"].append(part.ref)
+            g["joints"] += JOINTS.get(part.ref, len(part.pins))
+        lines, parts, ext, joints = [], 0.0, 0, 0
+        for code, g in sorted(groups.items(), key=lambda kv: -len(kv[1]["refs"])):
+            mpn, lib, tiers = PRICES[code]
+            q = len(g["refs"])
             tq = q * n
-            bq = max(tq, 20) if lib == "basic" else tq      # JLC minimum placement qty for small Basic parts
+            bq = max(tq, 20) if lib == "basic" else tq
             c = price(tiers, bq) * bq
             parts += c
-            brd = "ant" if (board in ("ant", "both") or not two) else "low"
-            if board == "both" and two:
-                joints["low"] += j * q // 2
-                joints["ant"] += j * q - j * q // 2
-                if lib == "ext":
-                    ext["low"].add(code)
-            elif board != "hdr":
-                joints[brd] += j * q
-            if lib == "ext":
-                ext[brd].add(code)
-            if lib != "thru":
-                uniq[brd].add(code)
-            lines.append((name, q, code, lib, status, c))
-        boards = ["ant", "low"] if two else ["ant"]
-        s = dict(parts=parts, setup=8.18 * len(boards), stencil=1.53 * len(boards),
-                 ext_n=sum(len(ext[b]) for b in boards), joints_n=sum(joints[b] for b in boards),
-                 pcb=sum(PCB_EST[b] for b in boards), ship=ship + (3 if two else 0))
-        s["ext"] = 3.07 * s["ext_n"]
-        if standard_ant:   # antenna board on Standard PCBA (needed for a 2.0 mm board)
-            s["setup"] += 25.56 - 8.18
-            s["stencil"] += 8.21 - 1.53
-            s["ext"] += 1.53 * len(uniq["ant"]) - 3.07 * len(ext["ant"]) + 16.42 + 0.5
-            s["pcb"] += 5.0          # EST: 2.0 mm thickness option
-        s["joints"] = 0.0016 * n * s["joints_n"]
+            ext += lib != "basic"
+            joints += g["joints"]
+            lines.append((g["value"], mpn, q, code, lib, c))
+        s = dict(parts=parts, setup=8.18, stencil=1.53, ext_n=ext, ext=3.07 * ext, joints_n=joints,
+                 joints=0.0016 * n * joints, pcb=pcb, ship=ship)
         s["sub"] = s["parts"] + s["setup"] + s["stencil"] + s["ext"] + s["joints"] + s["pcb"]
         s["vat"] = (s["sub"] + s["ship"]) * vat_pct / 100
         s["total"] = s["sub"] + s["ship"] + s["vat"]
@@ -537,31 +554,22 @@ def _():
 
 
 @app.cell
-def _(chip, cost_model, mo, ship, variant, vat):
-    _two = variant.value == "two boards"
-    _lines, _s = cost_model(_two, chip.value, ship.value, vat.value)
+def _(cost_model, mo, pcb_est, ship, vat):
+    _lines, _s = cost_model(ship.value, vat.value, pcb_est.value)
     cost_per_unit = _s["unit"]
-    _t = "| line | qty/unit | LCSC | lib | price | 5-unit cost (USD) |\n|---|---|---|---|---|---|\n"
-    for name, q, code, lib, status, c in _lines:
-        _t += f"| {name} | {q} | {code} | {lib} | {status} | {c:.2f} |\n"
-    _t += (f"| PCB fabrication ({'2 designs' if _two else '1 design'}, 5 each) | | | | EST | {_s['pcb']:.2f} |\n"
-           f"| JLC setup fee | | | | checked (price page) | {_s['setup']:.2f} |\n"
-           f"| stencil | | | | checked (price page) | {_s['stencil']:.2f} |\n"
-           f"| Extended-part loading ({_s['ext_n']} unique x $3.07) | | | | checked (price page) | {_s['ext']:.2f} |\n"
-           f"| SMT joints ({_s['joints_n']}/set x5 x $0.0016) | | | | checked (price page) | {_s['joints']:.2f} |\n"
+    _t = "| part | MPN | qty/unit | LCSC | lib | 5-unit cost (USD) |\n|---|---|---|---|---|---|\n"
+    for value, mpn, q, code, lib, c in _lines:
+        _t += f"| {value} | {mpn} | {q} | {code} | {lib} | {c:.2f} |\n"
+    _t += (f"| PCB fabrication, 5 pcs | | | | EST | {_s['pcb']:.2f} |\n"
+           f"| JLC setup fee | | | | price page | {_s['setup']:.2f} |\n"
+           f"| stencil | | | | price page | {_s['stencil']:.2f} |\n"
+           f"| Extended-part loading ({_s['ext_n']} unique x $3.07) | | | | price page | {_s['ext']:.2f} |\n"
+           f"| SMT joints ({_s['joints_n']}/board x 5 x $0.0016) | | | | price page | {_s['joints']:.2f} |\n"
            f"| shipping | | | | EST | {_s['ship']:.2f} |\n"
            f"| UK import VAT {vat.value} % on goods + shipping | | | | rule | {_s['vat']:.2f} |\n"
            f"| **total for 5** | | | | | **{_s['total']:.2f}** |\n"
            f"| **per unit** (budget $50) | | | | | **{_s['unit']:.2f}** |\n")
-    _cmp = "| build | radio | per unit (USD) | total for 5 (USD) |\n|---|---|---|---|\n"
-    for _v in (False, True):
-        for _c in ("EFR32BG22", "nRF52833"):
-            _u = cost_model(_v, _c, ship.value, vat.value)[1]
-            _cmp += f"| {'two boards' if _v else 'single board'}, 1.6 mm | {_c} | {_u['unit']:.2f} | {_u['total']:.2f} |\n"
-    _u = cost_model(False, "EFR32BG22", ship.value, vat.value, standard_ant=True)[1]
-    _cmp += f"| single board, 2.0 mm (Standard PCBA) | EFR32BG22 | {_u['unit']:.2f} | {_u['total']:.2f} |\n"
-    mo.md(_t + "\n**All variants**\n\n" + _cmp +
-          "\nNot included: the PETG case (printed at home), NanoVNA/SDR test gear. "
+    mo.md(_t + "\nNot included: the PETG case (printed at home), NanoVNA/SDR test gear. "
           "Customs: JLC collects UK VAT at checkout for consignments up to GBP 135; above that the courier "
           "collects VAT plus a handling fee (~GBP 10-15, not modelled).")
     return (cost_per_unit,)

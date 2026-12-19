@@ -11770,7 +11770,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "RF LDO enabled unless the ESP32 pulls IO10 low"
+		(property "Note" "RF LDO enabled unless the ESP32 pulls IO7 low"
 			(at 477.52 170.18 0)
 			(effects
 				(font

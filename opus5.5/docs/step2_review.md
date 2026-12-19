@@ -144,7 +144,17 @@ in the notebook uses it.
 
 - AoA radio: **nRF52833-QDAA** (user).
 - Build: **single board, 1.6 mm** (user).
-- Switch: open, see 1b/1c.
+- Switch: **option B, SKY13575-639LF SP4T root -> 4 x SKY13351-378LF SPDT leaves** (user). 4 control
+  lines driven directly by the nRF; truth table in `docs/pinout.md`.
+- Control levels: **trim the main regulator** instead of resistor dividers (user). AMS1117-ADJ set to
+  3.14 V, so ESP32 outputs stay within the nRF's VDD + 0.3 V limit.
+- **Separate RF LDO** (user): ME6211C30 from VBUS powers the nRF52833 and all switches (+3V0_RF), so ESP32
+  WiFi bursts do not modulate the radio supply. Its enable is the ESP32's reset line for the nRF.
+
+Step 3 as built: 109 parts, 30 BOM lines, 15 unique Extended parts, **$45.97 per unit** for 5 units
+(notebook section 8, prices from the JLC API 2026-12-19; PCB $38, shipping $30 and 20 % VAT estimated).
+The rise from $39.68 comes from the SKY13575 ($1.58), the extra Extended feeder fees and the larger board
+(220 x 179 mm with the electronics tab). Biggest remaining lever: Extended-part loading, $46 per order.
 
 ## Questions for you (original list)
 
@@ -161,7 +171,10 @@ in the notebook uses it.
 - FR4 eps_r and tan d at 2.4 GHz are assumptions (JLC publishes 4.5 with no frequency and no tan d).
 - PCB fabrication price ($32 for 5 boards of 188 x 180 mm), shipping and VAT handling are estimates.
 - JLC fee pages disagree slightly (FAQ Sep 2026 vs price page Oct 2026). The price page is used.
-- The radio's RF matching network values come from the vendor reference design at schematic time.
+- The radio's RF matching network uses Nordic's reference values (C20 1.0 pF, L1 4.7 nH, C21 1.2 pF,
+  L2 2.2 nH) on 0402 parts; Nordic's layout is 0201. Tune on the bench (`docs/bringup.md`).
+- Silabs RTL licence/compatibility with nRF52833 IQ data is unverified (the server-side library was
+  written for Silabs radios).
 - Sensitivity figures (EFR32BG22 -98.9 dBm, nRF52833 -95 dBm) and the ESP32-C3 350 mA peak come from
   memory, not checked against current datasheets.
 - openEMS models copper as zero-thickness PEC and ignores solder mask (about -0.3 to -0.5 % on the
