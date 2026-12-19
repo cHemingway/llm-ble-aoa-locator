@@ -1,0 +1,22 @@
+Fit check: board STEP (hw/fab/aoa.step.gz) vs case (shell + lid)
+components checked: 149
+minimum component clearance: 0.70 mm
+  closest part bbox x 111.7..128.3, y 24.4..37.6, z 1.59..4.09 (to lid 2.50, to shell 0.70)
+tallest part to lid: 1.75 mm (lid inner face at z = 6.6)
+board edge to walls (bosses excluded): 0.60 mm
+board top to lid away from the spacers: 5.09 mm (sim: 5.0 from top copper; KiCad's STEP board body is the 1.51 mm dielectric, the finished board is 1.6 mm)
+interferences: 0
+
+ten closest parts (clearance, to lid, to shell, bbox):
+    0.70   2.50   0.70  x   111.7..  128.3  y   24.4..  37.6  z  1.59.. 4.09
+    1.75   1.75   6.30  x    99.7..   99.9  y   53.0..  53.3  z  4.84.. 4.85
+    1.75   1.75   6.30  x    99.5..   99.7  y   53.0..  53.3  z  4.84.. 4.85
+    1.75   1.75   6.30  x    99.2..   99.4  y   53.0..  53.3  z  4.84.. 4.85
+    1.75   1.75   6.30  x    98.9..   99.2  y   53.0..  53.3  z  4.84.. 4.85
+    1.75   1.75   6.30  x    98.6..   98.9  y   53.0..  53.3  z  4.84.. 4.85
+    1.75   1.75   6.07  x    99.7..   99.9  y   53.5..  53.8  z  4.84.. 4.85
+    1.75   1.75   6.06  x    99.5..   99.7  y   53.6..  53.8  z  4.84.. 4.85
+    1.75   1.75   6.06  x    99.3..   99.4  y   53.6..  53.8  z  4.84.. 4.85
+    1.75   1.75   6.02  x    99.1..   99.3  y   53.6..  53.9  z  4.84.. 4.85
+
+case outside: 228.5 x 185.6 x 16.0 mm; shell 113 cm^3, lid 76 cm^3 of PETG
