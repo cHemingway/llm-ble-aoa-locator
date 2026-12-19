@@ -1,0 +1,13 @@
+(footprint "Patch_2441_1p6"
+	(version 20241229) (generator "gen_pcb.py") (layer "F.Cu")
+	(descr "Inset-fed patch, 1.6 mm FR4, tuned in openEMS with the PETG lid (sim/geom.py). L=28.42 W=37.4 inset=11.2 notch gap=1.0")
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(property "Reference" "AE**" (at 0 -2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "Patch_2441_1p6" (at 0 2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(pad "1" smd custom (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask")
+		(zone_connect 0)
+		(options (clearance outline) (anchor rect))
+		(primitives (gr_poly (pts (xy -18.7000 14.2100) (xy -18.7000 -14.2100) (xy 18.7000 -14.2100) (xy 18.7000 14.2100) (xy 1.7400 14.2100) (xy 1.7400 3.0100) (xy -1.7400 3.0100) (xy -1.7400 14.2100)) (width 0) (fill yes))))
+	(fp_rect (start -21.700 -17.210) (end 21.700 17.210)
+		(stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd"))
+)

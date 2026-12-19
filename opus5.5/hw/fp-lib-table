@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "aoa_jlc")(type "KiCad")(uri "${KIPRJMOD}/lib/aoa_jlc.pretty")(options "")(descr "LCSC/EasyEDA imports (easyeda2kicad)"))
+	(lib (name "aoa")(type "KiCad")(uri "${KIPRJMOD}/lib/aoa.pretty")(options "")(descr "generated: patches, stub net ties"))
+)

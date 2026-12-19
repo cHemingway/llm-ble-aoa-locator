@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 __marimo__/
+hw/__pycache__/
+hw/*.kicad_prl
+hw/fp-info-cache
+hw/*-backups/
