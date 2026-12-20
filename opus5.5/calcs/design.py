@@ -458,7 +458,7 @@ def _(mo):
 
     Estimates (EST), to be checked against the instant quote before ordering: PCB fabrication
     (220 × 179 mm, 2-layer, 1.6 mm, 5 pcs), DHL shipping, UK import VAT.
-    The EFR32BG22 and two-board variants were costed in step 2 (`docs/step2_review.md`).
+    The EFR32BG22 and two-board variants were costed at step 2 (git history, commit 7446f4a).
     """
     )
     return

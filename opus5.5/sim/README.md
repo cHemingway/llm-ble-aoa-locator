@@ -61,7 +61,32 @@ Convergence: `conv07_lid` repeats the nominal patch with every cell-size paramet
 
 ## Results (final geometry, lid fitted)
 
-Summary and acceptance table: `docs/step2_review.md`. Data:
+Lid fitted: PETG 2.0 mm thick, 5.0 mm air gap, eps_r 2.8.
+
+| item | result | target |
+|---|---|---|
+| single patch S11, 2402-2480 MHz | <= -13.9 dB (mesh 0.7x: -13.4, 0.5x: -12.4 dB) | < -10 dB |
+| array element S_ii (all 8, others terminated) | <= -13.7 dB | < -10 dB |
+| neighbour coupling, worst in band | -21.3 dB (N-NE) | < -15 dB |
+| single patch realised gain (incl. 41.6 mm feed, stub, mismatch) | 1.9 / 2.3 / 1.8 dBi at 2402/2441/2480 MHz; not mesh-converged, see below | - |
+| single patch directivity / total efficiency | 6.3 dBi / 40 % | - |
+| embedded element realised gain at boresight | 0.5-1.6 dBi | - |
+| phase-centre offset from patch centre | 0.6-5.9 mm in plane; pattern phase fits a point source to <= 3.1 deg rms over +-40 deg | - |
+| feed length matching | 8 x 41.59 mm, identical by construction | +-5 deg |
+| lid detuning | -10 dB band 2382-2513 MHz without lid, 2372-2509 MHz with lid; worst in band -12.2 dB without lid | - |
+| lid eps_r 2.6 / 3.0 | -13.8 / -14.1 dB worst in band | - |
+| board thickness 1.44 / 1.76 mm (+-10 %) | -11.4 / -13.4 dB worst in band | - |
+| FR4 eps_r 4.2 / 4.6 | **-6.9 / -6.3 dB** worst in band | - |
+
+The FR4 eps_r sensitivity is the weak point. A +-0.2 shift detunes the band edge to about -6.5 dB, roughly
+1 dB of mismatch loss. AoA still works: all eight patches share the laminate, and calibration removes
+the common phase. Bring-up measures every patch (`docs/bringup.md`); the patch length or stub can be
+re-tuned for a second batch once the real eps_r is known.
+
+The patch gain is low (about 2 dBi realised) because of FR4 loss (tan d 0.018 assumed). The link
+budget in `calcs/design.py` uses it.
+
+Data:
 
 | result | file |
 |---|---|

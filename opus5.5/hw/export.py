@@ -6,6 +6,7 @@
     aoa-cpl.csv         JLC CPL: Designator, Mid X, Mid Y, Layer, Rotation
     aoa.step(.gz)       board + components; origin = array centre (geom coordinates, +z up)
     aoa-assembly.pdf    F.Fab + F.Cu outlines with reference designators (bring-up map)
+    aoa-schematic.pdf   the generated schematic
 
 Run after gen_sch.py / gen_pcb.py:   python3 export.py
 BOM and CPL are built from netlist.py (the source of truth) plus the footprint positions
@@ -105,6 +106,7 @@ def main():
         shutil.copyfileobj(fi, fo)                 # the committed copy; aoa.step itself is git-ignored
     run("pcb", "export", "pdf", "--layers", "F.Fab,F.Cu,Edge.Cuts", "--mode-single", "--sp",
         "--cdnp", "-o", os.path.join(OUT, "aoa-assembly.pdf"), PCB)
+    run("sch", "export", "pdf", "-o", os.path.join(OUT, "aoa-schematic.pdf"), os.path.join(HERE, "aoa.kicad_sch"))
     print(f"gerbers: {len(os.listdir(g))} files; BOM: {nb} lines / {nparts} parts; CPL: {nc} placements")
     print("outputs in", OUT)
 

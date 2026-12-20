@@ -7,3 +7,4 @@ hw/*.kicad_prl
 hw/fp-info-cache
 hw/*-backups/
 hw/fab/aoa.step
+calcs/design.html
