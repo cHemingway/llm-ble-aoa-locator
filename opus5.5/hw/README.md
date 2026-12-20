@@ -5,7 +5,7 @@ Everything here is generated from Python. Edit the scripts, not the KiCad files.
 | file | role |
 |---|---|
 | `netlist.py` | single source of truth: parts, values, LCSC codes, pin → net maps, switch truth table |
-| `gen_sch.py` | writes `aoa.kicad_sch` (one A1 sheet, a global label on every pin) |
+| `gen_sch.py` | writes the hierarchical schematic: `aoa.kicad_sch` (A4 overview) + `aoa-{power,esp32,radio,switch,antennas}.kicad_sch`. Hand-written page layouts with wires, power symbols, local labels within a page and global labels between pages; a built-in connectivity check stops if a wire joins two nets |
 | `layout_plan.py` | board outline, electronics tab, switch-tree arms (equal length, 57.93 mm) |
 | `gen_pcb.py` | writes `aoa.kicad_pcb`: placement, RF copper from `sim/geom.py`, hand-routed radio/control bundles, zones, via fences, stitching, design rules |
 | `route.py` | auto-placement of small passives, grid A* router for the remaining low-speed nets, GND pad vias |
@@ -19,6 +19,7 @@ python3 gen_sch.py                 # any Python 3
 python3.12 gen_pcb.py              # needs KiCad's pcbnew module (system Python 3.12)
 kicad-cli sch erc aoa.kicad_sch
 kicad-cli pcb drc --schematic-parity aoa.kicad_pcb
+python3 export.py                  # fab outputs + hw/fab/aoa-schematic.pdf
 ```
 
 `gen_pcb.py` takes about 25 s. It saves, reloads and fills the zones (filling an in-memory board crashes pcbnew 9.0.9). It also rewrites the design rules into `aoa.kicad_pro`, because `BOARD.Save()` resets them to KiCad defaults.
@@ -47,6 +48,9 @@ clearance 0.15 · min track 0.15 · signal track 0.2 · power 0.4–0.5 · via 0
   - stitch the top pour on a 5 mm grid, with at least one via per pour island
   - remove vias that touch GND on one layer only
 - Unused pins carry KiCad's `unconnected-(REF-PIN-PadN)` net names, so schematic parity passes.
+- Nets that appear on one schematic page only are named `/<Page>/NAME` in the schematic.
+  - `gen_pcb.py` builds with the plain names from `netlist.py`, then renames them when it saves the board (`gen_sch.net_names()`).
+  - Power nets and nets shared between pages keep their plain names.
 
 ## Open items to check before ordering
 

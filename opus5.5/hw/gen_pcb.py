@@ -507,7 +507,9 @@ def stitch(b, pitch=5.0):
         b.Add(v)
         holes.append((np.asarray(c), VIA_DRILL / 2)); have.append(np.asarray(c))
         added += 1
-    for z in b.Zones():
+    # zones come back from a reloaded board in (random) UUID order: sort them, or the
+    # stitching result changes from run to run
+    for z in sorted(b.Zones(), key=lambda z: (z.GetZoneName(), z.GetLayer())):
         if z.GetNetname() != "GND" or not z.IsOnLayer(pcbnew.F_Cu) or z.GetIsRuleArea():
             continue
         ps = z.GetFilledPolysList(pcbnew.F_Cu)
@@ -938,9 +940,24 @@ def project_rules():
     json.dump(d, open(pro, "w"), indent=2)
 
 
+def schematic_net_names(path):
+    """Rename nets to what the schematic calls them: nets labelled on one page only are
+    '/<page>/NAME' there (gen_sch.net_names). The generator works with the plain names
+    throughout; the saved file is rewritten once."""
+    import re
+    import gen_sch
+    names = gen_sch.net_names()
+    txt = open(path).read()
+    sub = lambda m: m.group(1) + names.get(m.group(2), m.group(2)) + m.group(3)
+    txt = re.sub(r'(\(net \d+ ")([^"]*)("\))', sub, txt)
+    txt = re.sub(r'(\(net_name ")([^"]*)("\))', sub, txt)
+    open(path, "w").write(txt)
+
+
 def save(bd, fill=True):
     out = os.path.join(HERE, "aoa.kicad_pcb")
     bd.b.Save(out)
+    schematic_net_names(out)
     project_rules()
     if fill:
         # filling a board built in memory crashes pcbnew 9.0.9; a reloaded board fills fine
