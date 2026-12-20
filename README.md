@@ -1,9 +1,13 @@
 # Bluetooth AoA locator
-Two LLM designs for a ceiling-mounted Bluetooth Angle of Arrival receiver.
+Both ceiling receivers use eight patches. Simulated matching excludes the switches and uses different reference planes.
 
 | | [Claude Opus 5.5](opus5.5/) | [GPT-6.3 Astra](astra6.3/) |
 |---|---|---|
-| Radio | nRF52833 + ESP32-C3 | ESP32-S3 with ESP-SDR |
+| Direction finding / Wi-Fi | nRF52833 hardware CTE / onboard ESP32-C3 | ESP32-S3 (ESP-SDR) / optional external ESP32-C3 |
+| PCB (mm) | 220.2 × 179.2 · 2 layers | 156 × 156 · 4 layers |
+| Enclosure (mm) | 228.5 × 185.6 × 16 | 170 × 170 × 19.6 |
+| Est. BOM per board (5 units, USD) | [$13.09](opus5.5/hw/fab/aoa-bom.csv) | [$10.78](astra6.3/hardware/fab/cost.csv) excluding jumper and C3 |
+| Worst antenna match (Sᵢᵢ), 2402–2480 MHz | [−13.7 dB](opus5.5/sim/README.md#results-final-geometry-lid-fitted) at feed line | [−8.2 dB](astra6.3/docs/RF.md#executed-simulations) at patch probe |
 | Active time excluding user waits | 9 h 06 min | ≈1 h 26 min |
 | Estimated API cost (USD) | [≈$82](opus5.5/docs/effort-and-cost.md) | [$24.17 scenario](astra6.3/docs/effort-and-cost.md) |
 | User prompts during design | [7, none “Continue”](opus5.5/docs/effort-and-cost.md#prompts-and-context-compactions) (2 sent mid-turn) | 8 including two “Continue” messages |
