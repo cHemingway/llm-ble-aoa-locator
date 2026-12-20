@@ -17,6 +17,26 @@ This records the time and cost of the Claude Code session that produced this des
 | Docs and bring-up (pinout, bring-up checklist, review cleanup) | 0h 03m | 0h 00m | 5.8 M | 13 | $4.84 |
 | Context compaction (one summary call, not split by category) | n/a | n/a | ~2 M | 1 | ~$0.80 |
 
+## Prompts and context compactions
+
+| | count | notes |
+|---|---|---|
+| User prompts during the design work | **7** | 5 at turn boundaries + 2 sent mid-turn while work was running; listed below |
+| "continue" / nudge prompts | **0** | every prompt carried a request or a decision |
+| Context compactions | **1** | automatic, 2026-12-19 21:07 UTC, during PCB DRC work: 902,070 → 17,448 tokens, 82 s |
+| Slash commands (not prompts) | 2 | `/autocompact` settings, before the step-2 reply and before the next-day requests |
+| Later housekeeping prompts (not in the totals above) | 6 | the cost question, saving this report, moving to this repository (3), adding these counts |
+
+The design-work prompts, in order:
+
+1. 2026-12-19 12:30: the task brief, covering requirements, the five deliverables and the working rules.
+2. 18:56, mid-turn: "Look at changing the 3 level tree to a single 8 way switch".
+3. 19:36: decisions after the step-2 check-in. nRF52833; "What about a 2 level tree rather than 3 level? Work out the options"; single board, 1.6 mm.
+4. 19:45: reply on the control-line dividers. "Won't those resistors slow the edges down? Would be better to trim the voltage regulator slightly lower instead? Then go for option B".
+5. 19:46, mid-turn: "Or do we want a separate LDO for the RF switches…".
+6. 2026-12-20 08:44: review cleanup, plus render the notebook to HTML and the schematic to PDF.
+7. 10:03: "Can you make the schematic look more traditional?"
+
 ## What is counted
 
 - **Active time** is the session's wall-clock time minus time spent waiting for the user.
