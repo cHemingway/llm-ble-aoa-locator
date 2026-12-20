@@ -1,0 +1,33 @@
+--- a/main/common/burst_gpio.c
++++ b/main/common/burst_gpio.c
+@@ -36,7 +36,7 @@
+ #elif CONFIG_IDF_TARGET_ESP32S2
+     uint64_t mask = PINS(26, 32);
+ #elif CONFIG_IDF_TARGET_ESP32S3
+-    uint64_t mask = PINS(26, 37);
++    uint64_t mask = PINS(26, 37); mask |= PIN(38) | PIN(39) | PIN(40);
+ #elif CONFIG_IDF_TARGET_ESP32S31
+     uint64_t mask = PINS(26, 32);
+ #else
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -43,6 +43,8 @@
+     list(APPEND sources "common/rx_gain_verify.c")
+ endif()
+ if(IDF_TARGET STREQUAL "esp32s3")
++    list(APPEND dependencies esp_driver_rmt)
++    list(APPEND sources "targets/esp32s3/selector.c")
+     list(APPEND sources "common/ring_capture.c" "${target_dir}/s3_fft_rnd.S" "${target_dir}/s3_unpack.S" "${target_dir}/s3_core1.S" "${target_dir}/s3_firdot.S")
+     # SPEC-mode FFT; pinned submodule, the component manager stays disabled.
+     list(APPEND dependencies esp-dsp)
+--- a/main/targets/esp32s3/receiver.c
++++ b/main/targets/esp32s3/receiver.c
+@@ -535,6 +535,8 @@
+     (void)usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(100));
+     ESP_ERROR_CHECK(usb_serial_jtag_driver_uninstall());
+     burst_serial_init();
++    extern void start_selector(void);
++    start_selector();
+     ring_capture_init();
+     burst_serial_serve(handle_command);
+ }

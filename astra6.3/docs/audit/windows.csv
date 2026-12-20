@@ -1,0 +1,7 @@
+First write UTC,Last write UTC,Seconds,First artifact,Last artifact
+2026-12-19 12:30:50.035,2026-12-19 13:01:55.004,1864.969,scratch/sdr/.git/description,Orbit-01.zip
+2026-12-19 14:21:25.682,2026-12-19 14:26:45.793,320.112,AoA/ring/launch,AoA/ring/runs/thick3/ports.npz
+2026-12-19 17:11:55.917,2026-12-19 17:26:58.941,903.024,AoA/ring/runs/testfine/inputs.json,Orbit-01B.zip
+2026-12-19 17:47:32.675,2026-12-19 18:06:54.871,1162.196,Orbit02/hardware/models/LED_0603_1608Metric.step,Orbit-02.zip
+2026-12-19 18:45:33.527,2026-12-19 18:53:02.650,449.123,Orbit03/em/runs/base7/inputs.json,Orbit03/em/runs/ring8/Ht.npz
+2026-12-20 08:42:43.554,2026-12-20 08:50:51.653,488.1,Orbit03/em/runs/test2/inputs.json,Orbit-03-bench.zip

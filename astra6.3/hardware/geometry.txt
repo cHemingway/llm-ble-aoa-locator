@@ -1,0 +1,9 @@
+AE 1 centre 26.0 26.0 W L 41.0 27.63 feed y 35.35 plane radius at nearest Gerber vertex 0.5755692718153005
+AE 2 centre 78.0 26.0 W L 41.0 27.63 feed y 35.35 plane radius at nearest Gerber vertex 0.5755692718153014
+AE 3 centre 130.0 26.0 W L 41.0 27.63 feed y 35.35 plane radius at nearest Gerber vertex 0.5755692718152978
+AE 4 centre 26.0 78.0 W L 41.0 27.63 feed y 87.35 plane radius at nearest Gerber vertex 0.5755692718153048
+AE 5 centre 130.0 78.0 W L 41.0 27.63 feed y 87.35 plane radius at nearest Gerber vertex 0.5755692718153117
+AE 6 centre 26.0 130.0 W L 41.0 27.63 feed y 139.35 plane radius at nearest Gerber vertex 0.5755692718153143
+AE 7 centre 78.0 130.0 W L 41.0 27.63 feed y 139.35 plane radius at nearest Gerber vertex 0.5755692718153151
+AE 8 centre 130.0 130.0 W L 41.0 27.63 feed y 139.35 plane radius at nearest Gerber vertex 0.5755692718153117
+PASS for dimensions, spacing, drill and feed centres. EM aperture is a discretised square, PCB circular. Plane inset and rear stack features differ. See RF notes.

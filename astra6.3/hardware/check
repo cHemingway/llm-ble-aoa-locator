@@ -1,0 +1,5 @@
+set -e
+/usr/bin/python3 -u -X faulthandler board.py
+python3 finish.py
+kicad-cli pcb drc Orbit.kicad_pcb -o drc.txt
+grep -E '^\[' drc.txt|cut -d: -f1|sort|uniq -c

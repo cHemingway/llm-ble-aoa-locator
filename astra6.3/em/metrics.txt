@@ -1,0 +1,7 @@
+ring max Sii dB -8.22984081003005 port 8 2480 MHz
+Worst pair dB -17.233050453805518 ports 2 3 2436 MHz
+All-port -10 dB intervals (MHz) [(np.int64(2410), np.int64(2470))]
+Max reciprocity error 0.0045116637183091925 max singular value 0.5755127432163188
+Idle RL 17 worst loaded Sii dB -8.151292761277759
+Idle RL 14 worst loaded Sii dB -8.12070518417155
+12 completed full-wave runs

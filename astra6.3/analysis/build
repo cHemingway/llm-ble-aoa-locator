@@ -1,0 +1,2 @@
+set -e
+python3 -m marimo export html design.py -o Orbit.html -f

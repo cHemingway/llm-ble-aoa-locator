@@ -1,0 +1,16 @@
+Static selector verified for all eight branches. Synthetic measurements follow.
+measured    0.00 pF   worst   -7.47 dB at 2402.000 MHz    min  -35.02 dB
+measured    0.50 pF   worst  -10.11 dB at 2402.000 MHz    min  -42.96 dB
+measured    1.50 pF   worst   -7.36 dB at 2480.000 MHz    min  -36.65 dB
+check       1.00 pF   worst   -9.91 dB at 2480.000 MHz    min  -46.10 dB
+Holdout max complex residual 0.0000
+predicted   0.10 pF   worst   -7.89 dB at 2402.000 MHz    min  -35.98 dB
+predicted   0.20 pF   worst   -8.36 dB at 2402.000 MHz    min  -37.21 dB
+predicted   0.30 pF   worst   -8.88 dB at 2402.000 MHz    min  -38.77 dB
+predicted   0.40 pF   worst   -9.46 dB at 2402.000 MHz    min  -40.71 dB
+predicted   0.60 pF   worst  -10.83 dB at 2402.000 MHz    min  -45.15 dB
+predicted   0.70 pF   worst  -11.66 dB at 2402.000 MHz    min  -52.41 dB
+predicted   0.80 pF   worst  -11.41 dB at 2480.000 MHz    min  -52.66 dB
+predicted   0.90 pF   worst  -10.61 dB at 2480.000 MHz    min  -51.67 dB
+predicted   1.00 pF   worst   -9.91 dB at 2480.000 MHz    min  -46.10 dB
+predicted   1.20 pF   worst   -8.72 dB at 2480.000 MHz    min  -40.66 dB

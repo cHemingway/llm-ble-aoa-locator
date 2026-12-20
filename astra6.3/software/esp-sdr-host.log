@@ -1,0 +1,10 @@
+test_packing_matches_reference (test_burst_capture.BurstCapture.test_packing_matches_reference) ... ok
+test_commands_and_random_input (test_burst_commands.BurstCommands.test_commands_and_random_input) ... ok
+test_hardware_default_manual_selection_and_removed_software_command (test_burst_gain.BurstGain.test_hardware_default_manual_selection_and_removed_software_command) ... ok
+test_s3_commands_validate_before_receiver_changes (test_burst_parse.BurstParse.test_s3_commands_validate_before_receiver_changes) ... ok
+test_strict_fields (test_burst_parse.BurstParse.test_strict_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.892s
+
+OK

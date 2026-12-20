@@ -1,0 +1,118 @@
+Revision,Category,File,New or changed line tokens
+01,Integration / docs,README.md,886
+01,Other calculations,analysis/build,31
+01,Other calculations,analysis/design.py,4193
+01,Integration / docs,docs/ADR-001.md,1578
+01,Integration / docs,docs/BUILD.md,1468
+01,Integration / docs,docs/REPRODUCE.md,1147
+01,EM / RF,docs/RF.md,3042
+01,Integration / docs,drawings.py,2343
+01,EM / RF,em/extract.py,108
+01,EM / RF,em/final,107
+01,EM / RF,em/launch,55
+01,EM / RF,em/replay.py,156
+01,EM / RF,em/report.py,2172
+01,EM / RF,em/run.py,1373
+01,EM / RF,em/runs/check/,0
+01,EM / RF,em/sweep,132
+01,PCB,hardware/board.py,4789
+01,PCB,hardware/check,67
+01,Other calculations,hardware/costing.py,749
+01,PCB,hardware/envelopes.py,229
+01,Schematic,hardware/erc,69
+01,PCB,hardware/export,318
+01,PCB,hardware/finish.py,514
+01,PCB,hardware/geometry.py,595
+01,PCB,hardware/route.cpp,720
+01,Schematic,hardware/schema.py,1787
+01,Case,mechanical/README.md,811
+01,Case,mechanical/case.py,1279
+01,Case,mechanical/render.py,483
+01,Integration / docs,review.py,1060
+01,Software,software/README.md,883
+01,Software,software/bench.patch,401
+01,Software,software/bridge/bridge.ino,285
+01,Software,software/capture.py,520
+01,Software,software/estimate.py,709
+01,Software,software/selector.c,400
+01,Software,software/test_decode.py,136
+01,Integration / docs,verify.py,670
+01B,Integration / docs,README.md,145
+01B,Integration / docs,docs/BUILD.md,203
+01B,Integration / docs,docs/REPRODUCE.md,118
+01B,EM / RF,docs/RF.md,27
+01B,PCB,hardware/redraw-check.py,381
+01B,Schematic,hardware/schema.py,6480
+01B,EM / RF,ring/README.md,2835
+01B,EM / RF,ring/check_stub.py,508
+01B,EM / RF,ring/extract.py,109
+01B,EM / RF,ring/fields.py,551
+01B,EM / RF,ring/launch,55
+01B,EM / RF,ring/matching.py,869
+01B,EM / RF,ring/metrics.py,1417
+01B,EM / RF,ring/replay.py,156
+01B,EM / RF,ring/report.py,5357
+01B,EM / RF,ring/run.py,1393
+01B,EM / RF,ring/stub.py,596
+01B,EM / RF,ring/trim.py,902
+01B,Integration / docs,verify.py,443
+02,Integration / docs,README.md,785
+02,Other calculations,analysis/build,0
+02,Other calculations,analysis/design.py,636
+02,Integration / docs,docs/ADR-002.md,1652
+02,Integration / docs,docs/BUILD.md,678
+02,EM / RF,docs/RF.md,2044
+02,Integration / docs,drawings.py,1493
+02,EM / RF,em/extract.py,19
+02,EM / RF,em/fields.py,551
+02,EM / RF,em/metrics.py,1415
+02,EM / RF,em/plots.py,1667
+02,EM / RF,em/post,46
+02,EM / RF,em/run.py,217
+02,PCB,hardware/board.py,3563
+02,Other calculations,hardware/costing.py,286
+02,PCB,hardware/finish.py,73
+02,PCB,hardware/geometry.py,164
+02,PCB,hardware/route.cpp,124
+02,Schematic,hardware/schema.py,1869
+02,Case,mechanical/README.md,628
+02,Case,mechanical/case.py,780
+02,Case,mechanical/render.py,76
+02,Case,mechanical/solid_check.py,1264
+02,Integration / docs,overview.py,949
+02,PCB,selector_audit.py,707
+02,Software,software/README.md,520
+02,Software,software/bench.patch,31
+02,Software,software/estimate.py,214
+02,Software,software/selector.c,273
+02,Integration / docs,verify.py,392
+03,Integration / docs,README.md,568
+03,Other calculations,analysis/design.py,149
+03,Integration / docs,bench.py,1969
+03,Integration / docs,docs/ADR-002.md,217
+03,Integration / docs,docs/BUILD.md,1145
+03,Integration / docs,docs/LiteVNA.md,1678
+03,EM / RF,docs/RF.md,1524
+03,Integration / docs,drawings.py,719
+03,EM / RF,em/plots.py,196
+03,EM / RF,em/run.py,96
+03,PCB,hardware/board.py,140
+03,PCB,hardware/buck.py,1558
+03,PCB,hardware/extract_copper.py,283
+03,PCB,hardware/finish.py,43
+03,PCB,hardware/geometry.py,108
+03,Schematic,hardware/schema.py,99
+03,Case,mechanical/README.md,461
+03,Case,mechanical/case.py,96
+03,Case,mechanical/solid_check.py,102
+03,Integration / docs,overview.py,299
+03,Integration / docs,print_fonts.py,94
+03,Software,software/README.md,33
+03,Software,software/vna/CMakeLists.txt,32
+03,Software,software/vna/fit.py,1216
+03,Software,software/vna/host_test.py,578
+03,Software,software/vna/main/CMakeLists.txt,22
+03,Software,software/vna/main/static.c,494
+03,Software,software/vna/sdkconfig.defaults,11
+03,Software,software/vna/test.py,487
+03,Integration / docs,verify.py,380

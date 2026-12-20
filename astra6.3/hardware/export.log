@@ -1,0 +1,275 @@
+Plotted to 'fab/gerbers/Orbit-F_Cu.gtl'.
+Plotted to 'fab/gerbers/Orbit-In1_Cu.g1'.
+Plotted to 'fab/gerbers/Orbit-In2_Cu.g2'.
+Plotted to 'fab/gerbers/Orbit-B_Cu.gbl'.
+Plotted to 'fab/gerbers/Orbit-F_Paste.gtp'.
+Plotted to 'fab/gerbers/Orbit-F_Silkscreen.gto'.
+Plotted to 'fab/gerbers/Orbit-B_Silkscreen.gbo'.
+Plotted to 'fab/gerbers/Orbit-F_Mask.gts'.
+Plotted to 'fab/gerbers/Orbit-B_Mask.gbs'.
+Plotted to 'fab/gerbers/Orbit-Edge_Cuts.gm1'.
+Created file 'fab/gerbers/Orbit-PTH.drl'
+Created file 'fab/gerbers/Orbit-NPTH.drl'
+Done.
+Wrote position data to 'fab/front.csv'.
+Plotted to 'layers/Orbit-F_Cu.pdf'.
+Plotted to 'layers/Orbit-In1_Cu.pdf'.
+Plotted to 'layers/Orbit-In2_Cu.pdf'.
+Plotted to 'layers/Orbit-B_Cu.pdf'.
+Plotted to 'layers/Orbit-F_Fab.pdf'.
+Plotted to 'layers/Orbit-F_Silkscreen.pdf'.
+Plotted to 'layers/Orbit-Edge_Cuts.pdf'.
+Done.
+Determining PCB data
+Build STEP data
+Adding component R4.
+Adding component U5.
+Adding component R8.
+Adding component R1.
+Adding component R10.
+Adding component C13.
+Adding component C14.
+Adding component J1.
+Adding component D1.
+Adding component U2.
+Adding component R16.
+Adding component R14.
+Adding component SW2.
+Adding component C27.
+Adding component R9.
+Adding component C17.
+Adding component C11.
+Adding component U4.
+Adding component C21.
+Adding component C16.
+Adding component C28.
+Adding component C19.
+Adding component C15.
+Adding component SW1.
+Adding component U3.
+Adding component R2.
+Adding component R11.
+Adding component C18.
+Adding component C3.
+Adding component L1.
+Adding component R3.
+Adding component R13.
+Adding component C12.
+Adding component C5.
+Adding component R17.
+Adding component U1.
+Adding component R6.
+Adding component C1.
+Adding component FB1.
+Adding component D2.
+Adding component FB2.
+Adding component J2.
+Adding component C29.
+Adding component C31.
+Adding component C30.
+Adding component C10.
+Adding component R12.
+Adding component R19.
+Adding component R15.
+Adding component C26.
+Adding component FB3.
+Adding component C4.
+Adding component R18.
+Adding component R7.
+Adding component C2.
+Adding component C20.
+Adding component R5.
+Create PCB solid model
+Board outline: find 4 initial points
+Build board outlines (1 outlines) with 4 points.
+Build board cutouts and holes (166 hole(s)).
+Subtracting holes for shapes
+Subtracting holes for pads
+Subtracting holes for vias
+
+Generate board full shape.
+Writing STEP file
+STEP file 'Orbit.step' created.
+
+Export time 4.113 s
+Loading…
+Build board outline
+
+Create layers
+Create tracks and vias
+Create zones
+Build Tech layers
+Build Tech layer 11
+Build Tech layer 9
+Build Tech layer 15
+Build Tech layer 13
+Build Tech layer 7
+Build Tech layer 5
+Build Tech layer 3
+Build Tech layer 1
+Build Tech layer 17
+Build Tech layer 19
+Build Tech layer 21
+Build Tech layer 23
+Build Tech layer 39
+Build Tech layer 41
+Build Tech layer 43
+Build Tech layer 45
+Build Tech layer 47
+Build Tech layer 49
+Build Tech layer 51
+Build Tech layer 53
+Build Tech layer 55
+Build Tech layer 57
+Build Tech layer 59
+Build Tech layer 61
+Build Tech layer 63
+Build Tech layer 65
+Build Tech layer 67
+Build Tech layer 69
+Build Tech layer 71
+Build Tech layer 73
+Build Tech layer 75
+Build Tech layer 77
+Build Tech layer 79
+Build Tech layer 81
+Build Tech layer 83
+Build Tech layer 85
+Build Tech layer 87
+Build Tech layer 89
+Build Tech layer 91
+Build Tech layer 93
+Build Tech layer 95
+Build Tech layer 97
+Build Tech layer 99
+Build Tech layer 101
+Build Tech layer 103
+Build Tech layer 105
+Build Tech layer 107
+Build Tech layer 109
+Build Tech layer 111
+Build Tech layer 113
+Build Tech layer 115
+Build Tech layer 117
+Build Tech layer 119
+Build Tech layer 121
+Build Tech layer 123
+Build Tech layer 125
+Build Tech layer 127
+Simplifying copper layer polygons
+Calculating plated copper
+Simplify holes contours
+Build BVH for holes and vias
+Load Raytracing: board
+Load Raytracing: layers
+Loading 3D models...
+Reload time 2.582 s
+Rendering: 10 %
+Rendering: 14 %
+Rendering: 16 %
+Rendering: 20 %
+Rendering: 22 %
+Rendering: 27 %
+Rendering: 31 %
+Rendering: 35 %
+Rendering: 39 %
+Rendering: 42 %
+Rendering: 45 %
+Rendering: 50 %
+Rendering: 54 %
+Rendering: 58 %
+Rendering: 62 %
+Rendering: 65 %
+Rendering: 69 %
+Rendering: 76 %
+Rendering: 87 %
+Rendering: 99 %
+Rendering: 100 %
+Rendering time 8.245 s
+Successfully created 3D render image
+Loading…
+Build board outline
+
+Create layers
+Create tracks and vias
+Create zones
+Build Tech layers
+Build Tech layer 11
+Build Tech layer 9
+Build Tech layer 15
+Build Tech layer 13
+Build Tech layer 7
+Build Tech layer 5
+Build Tech layer 3
+Build Tech layer 1
+Build Tech layer 17
+Build Tech layer 19
+Build Tech layer 21
+Build Tech layer 23
+Build Tech layer 39
+Build Tech layer 41
+Build Tech layer 43
+Build Tech layer 45
+Build Tech layer 47
+Build Tech layer 49
+Build Tech layer 51
+Build Tech layer 53
+Build Tech layer 55
+Build Tech layer 57
+Build Tech layer 59
+Build Tech layer 61
+Build Tech layer 63
+Build Tech layer 65
+Build Tech layer 67
+Build Tech layer 69
+Build Tech layer 71
+Build Tech layer 73
+Build Tech layer 75
+Build Tech layer 77
+Build Tech layer 79
+Build Tech layer 81
+Build Tech layer 83
+Build Tech layer 85
+Build Tech layer 87
+Build Tech layer 89
+Build Tech layer 91
+Build Tech layer 93
+Build Tech layer 95
+Build Tech layer 97
+Build Tech layer 99
+Build Tech layer 101
+Build Tech layer 103
+Build Tech layer 105
+Build Tech layer 107
+Build Tech layer 109
+Build Tech layer 111
+Build Tech layer 113
+Build Tech layer 115
+Build Tech layer 117
+Build Tech layer 119
+Build Tech layer 121
+Build Tech layer 123
+Build Tech layer 125
+Build Tech layer 127
+Simplifying copper layer polygons
+Calculating plated copper
+Simplify holes contours
+Build BVH for holes and vias
+Load Raytracing: board
+Load Raytracing: layers
+Loading 3D models...
+Reload time 2.124 s
+Rendering: 14 %
+Rendering: 21 %
+Rendering: 30 %
+Rendering: 41 %
+Rendering: 49 %
+Rendering: 55 %
+Rendering: 63 %
+Rendering: 73 %
+Rendering: 82 %
+Rendering: 86 %
+Rendering: 96 %
+Rendering: 100 %
+Rendering time 4.574 s
+Successfully created 3D render image

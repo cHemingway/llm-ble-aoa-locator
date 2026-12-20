@@ -1,0 +1,4 @@
+{'az_deg': 30.0, 'elevation_deg': 70.0, 'tone_Hz': 262997.64697640773, 'score': 0.9999933207700924}
+{'az_deg': 260.0, 'elevation_deg': 55.0, 'tone_Hz': 263000.5061480096, 'score': 0.99999099105438}
+{'az_deg': 180.0, 'elevation_deg': 45.0, 'tone_Hz': 263001.09444207017, 'score': 0.9999932120529892}
+PASS signed 10-bit, Q polarity, gain field and truncation

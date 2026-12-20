@@ -1,0 +1,7 @@
+set -e
+python3 metrics.py >metrics.txt
+python3 fields.py >fields.txt
+python3 plots.py
+cd ../software
+python3 estimate.py >test.log
+python3 test_decode.py >>test.log

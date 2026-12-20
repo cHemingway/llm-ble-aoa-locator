@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+mkdir -p runs/$1
+python3.11 -u run.py "$@" >runs/$1/log 2>&1 || { tail runs/$1/log; exit 1; }
+tail -4 runs/$1/log

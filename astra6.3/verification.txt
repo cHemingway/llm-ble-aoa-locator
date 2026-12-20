@@ -1,0 +1,6 @@
+KiCad reports clean, library and model paths found. CAM bytes match outputs. 24 BOM lines, 57 placements
+All fitted XY coordinates match the board inventory.
+12 finite solver outputs. All 701 eight-port matrices agree with original excitations. Boresight invariant.
+STEP bounds and three enclosure and plug intersections pass.
+HTML contains the default numerical results and plots.
+Stack, buck copper, embedded panel inputs, STEP clearances and LiteVNA host checks pass.

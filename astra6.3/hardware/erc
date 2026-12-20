@@ -1,0 +1,5 @@
+set -e
+python3 schema.py
+kicad-cli sch erc Orbit.kicad_sch -o erc.txt
+kicad-cli sch export pdf Orbit.kicad_sch -o schematic.pdf
+kicad-cli pcb drc --schematic-parity Orbit.kicad_pcb -o parity.txt

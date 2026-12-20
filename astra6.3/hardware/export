@@ -1,0 +1,11 @@
+set -e
+mkdir -p fab/gerbers
+kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts -o fab/gerbers/ Orbit.kicad_pcb
+kicad-cli pcb export drill --format excellon --excellon-separate-th -o fab/gerbers/ Orbit.kicad_pcb
+(cd fab/gerbers && zip -q ../Orbit-engineering.zip *)
+kicad-cli pcb export pos --units mm --format csv --side front --exclude-dnp -o fab/front.csv Orbit.kicad_pcb
+kicad-cli pcb export pdf -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.Fab,F.Silkscreen,Edge.Cuts --mode-multipage -o layers/ Orbit.kicad_pcb
+pdfunite layers/*.pdf layer-plots.pdf
+kicad-cli pcb export step -f --no-dnp -o Orbit.step Orbit.kicad_pcb
+kicad-cli pcb render --width 1200 --height 1200 --zoom 0.86 --background opaque --side top -o components.png Orbit.kicad_pcb
+kicad-cli pcb render --width 1000 --height 1000 --zoom 0.86 --background opaque --side bottom -o patches.png Orbit.kicad_pcb
